@@ -1,6 +1,6 @@
 /* 마케톡 service worker: works offline after the first visit, picks up new deploys when online. */
 const CACHE = 'marketok-v4';
-const CORE = ['/', '/manifest.webmanifest', '/icon.svg', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png'];
+const CORE = ['/', '/qa/', '/manifest.webmanifest', '/icon.svg', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png'];
 const FONT_HOSTS = /(^|\.)fonts\.googleapis\.com$|(^|\.)fonts\.gstatic\.com$|(^|\.)cdn\.jsdelivr\.net$/;
 
 self.addEventListener('install', e => {
@@ -22,9 +22,9 @@ self.addEventListener('fetch', e => {
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
 
   // The page itself: network first so a new deploy shows up, cached copy when offline.
-  // The app, the presenter page (/demo) and the app inside it each keep their own cached copy.
+  // The app, the presenter page (/demo), the app inside it and the Q&A page (/qa) each keep their own cached copy.
   if (req.mode === 'navigate') {
-    const page = url.pathname === '/demo/app.html' ? '/demo/app.html' : /^\/demo(\/|$)/.test(url.pathname) ? '/demo/' : '/';
+    const page = url.pathname === '/demo/app.html' ? '/demo/app.html' : /^\/demo(\/|$)/.test(url.pathname) ? '/demo/' : /^\/qa(\/|$)/.test(url.pathname) ? '/qa/' : '/';
     e.respondWith(
       fetch(req)
         .then(res => {
