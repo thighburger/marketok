@@ -356,7 +356,8 @@ function swipe(w){
     if(s.snap){const c=w.getComputedStyle(el),pad=s.x&&parseFloat(c.scrollPaddingLeft)||0,b=el.getBoundingClientRect(),
       at=[...el.children].map(k=>{const r=k.getBoundingClientRect(),l=from+(s.x?r.left-b.left:r.top-b.top);return w.getComputedStyle(k).scrollSnapAlign.includes('center')?l-(b.width-r.width)/2:l-pad}).map(v=>Math.max(0,Math.min(max,v))),
       near=v=>at.reduce((m,a,i)=>Math.abs(a-v)<Math.abs(at[m]-v)?i:m,0),one=near(s.p0);
-      if(at.length)to=at[Math.max(one-1,Math.min(one+1,near(to)))]}
+      far=from-s.p0,go=Math.abs(far)>(s.x?el.clientWidth:el.clientHeight)*.12?Math.sign(far):0; // 조금만 밀어도 다음 장
+      if(at.length)to=at[Math.max(0,Math.min(at.length-1,Math.max(one-1,Math.min(one+1,near(to)===one?one+go:near(to)))))]}
     to=Math.max(0,Math.min(max,to));
     const t0=w.performance.now(),ms=s.snap?340:Math.min(700,200+Math.abs(to-from)*1.6),step=now=>{const q=Math.min(1,Math.max(0,(now-t0)/ms));if(s.id!==swipe.id)return void(el.style.scrollSnapType='');el[p]=from+(to-from)*(1-(1-q)**3);if(q<1)w.requestAnimationFrame(step);else el.style.scrollSnapType=''};
     w.requestAnimationFrame(step);
