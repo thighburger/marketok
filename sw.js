@@ -1,6 +1,6 @@
 /* 마케톡 service worker: works offline after the first visit, picks up new deploys when online. */
 const CACHE = 'marketok-v4';
-const CORE = ['/', '/demo/', '/demo/app.html', '/manifest.webmanifest', '/icon.svg', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png'];
+const CORE = ['/', '/manifest.webmanifest', '/icon.svg', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png'];
 const FONT_HOSTS = /(^|\.)fonts\.googleapis\.com$|(^|\.)fonts\.gstatic\.com$|(^|\.)cdn\.jsdelivr\.net$/;
 
 self.addEventListener('install', e => {
@@ -19,6 +19,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
 
   // The page itself: network first so a new deploy shows up, cached copy when offline.
   // The app, the presenter page (/demo) and the app inside it each keep their own cached copy.

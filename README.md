@@ -21,6 +21,7 @@
 | --- | --- |
 | `index.html` | 앱 전체 (스타일, 화면, A2UI 렌더러, 에이전트 흐름) |
 | `demo/index.html` | 발표용 시연 페이지(`/demo`). 왼쪽은 사장님 캐릭터, 오른쪽 아이폰 안에서 앱을 직접 눌러요 |
+| `demo/app.html`, `demo/img/` | 시연용 앱과 사진. 정해진 데이터로만 움직여서 같은 순서로 누르면 같은 결과가 나와요 |
 | `manifest.webmanifest` | 홈 화면에 추가했을 때 전체 화면 앱으로 열리게 하는 설정 |
 | `sw.js` | 서비스 워커. 한 번 연 뒤에는 오프라인에서도 열리고, 새 배포는 온라인일 때 받아와요 |
 | `icon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | 앱 아이콘 (iOS·Android) |
@@ -43,6 +44,26 @@ python3 -m http.server 5178
 ```bash
 npx vercel deploy --prod
 ```
+
+## 시연 (`/demo`)
+
+탐색 → 배우기 → AI와 만들기 → 말로 고치기 → 올리기 → 성과를 5분 안에 보여줘요. AI 작업, 음성 인식, 성과 숫자는 미리 짠 연출이에요.
+
+- `/demo/`: 인스타그램을 부르지 않아요. 리허설과 발표는 이 주소로 해요.
+- `/demo/?live`: 마지막 "올리기"가 `api/ig.js`로 카드뉴스 5장을 **실제 계정에 게시**해요. `IG_TOKEN`, `IG_USER_ID`, `BLOB_READ_WRITE_TOKEN`이 필요하고, `POST_KEY`를 정해 두면 올리기 전에 비밀번호를 물어요. 테스트: `node ig.test.js`
+
+## 블로그 자동 발행 (Blogger)
+
+`api/blog.js`가 앱에서 만든 글을 Blogger에 바로 공개 발행해요. 테스트: `node blog.test.js`
+
+1. [Blogger](https://www.blogger.com)에서 블로그를 만들고, Google Cloud 프로젝트에서 Blogger API v3를 켜요.
+2. Google Auth Platform에서 앱을 등록해요. 내 계정만 쓸 거면 [Personal 모드](https://console.cloud.google.com/auth/overview/personal)가 간단해요. External의 Testing 상태는 토큰이 7일 뒤 만료돼요.
+3. Clients에서 Web application 클라이언트를 만들고 redirect URI에 `https://developers.google.com/oauthplayground`를 넣어요. secret은 만들 때 한 번만 보여요.
+4. [OAuth Playground](https://developers.google.com/oauthplayground) 톱니바퀴에서 "Use your own OAuth credentials"를 켜고 Access type을 Offline으로 둔 뒤, `https://www.googleapis.com/auth/blogger` 권한으로 refresh token을 받아요.
+5. 같은 화면에서 `GET https://www.googleapis.com/blogger/v3/users/self/blogs`를 호출하면 `id`가 블로그 ID예요.
+6. Railway `marketok` 서비스의 Variables(Vercel에서 쓸 땐 Vercel 환경변수)에 `BLOGGER_BLOG_ID`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`을 넣고 다시 배포해요.
+
+`POST_KEY`가 없으면 앱 주소를 아는 누구나 발행할 수 있어요.
 
 ## 참고
 

@@ -1,5 +1,6 @@
 {
   "functions": {
+    "api/generate.js": { "maxDuration": 30 },
     "api/ig.js": { "maxDuration": 60 }
   }
 }

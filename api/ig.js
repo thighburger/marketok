@@ -1,11 +1,8 @@
-// 인스타그램 게시. gloryrla/marketok의 api/ig.js를 바탕으로 카드뉴스(여러 장)를 한 게시물로 올리게 했다.
-// 환경 변수: IG_TOKEN, IG_USER_ID, POST_KEY(게시 비밀번호, 없으면 게시를 막는다), BLOB_READ_WRITE_TOKEN(Vercel Blob)
-// GET  → { ok, username }                       연결된 계정 확인
-// POST { key, caption, images: [JPEG data URL] } → { ok, id, permalink, username }   dry: true면 비밀번호와 계정만 확인
-import { createHash, timingSafeEqual } from 'node:crypto';
+// 인스타그램 게시 (Facebook/통합 로그인 시스템 사용자 토큰 EAA..., graph.facebook.com)
+// env: IG_TOKEN, IG_USER_ID, POST_KEY, BLOB_READ_WRITE_TOKEN
+import { put } from '@vercel/blob';
 
 const G = 'https://graph.facebook.com/v27.0';
-const JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/;
 
 async function ig(path, params) {
   const r = await fetch(`${G}/${path}`, {
@@ -13,60 +10,108 @@ async function ig(path, params) {
     headers: { Authorization: `Bearer ${process.env.IG_TOKEN}` },
     body: params ? new URLSearchParams(params) : undefined,
   });
-  const j = await r.json().catch(() => ({}));
+  const j = await r.json();
   if (!r.ok || j.error) throw new Error(j.error?.message || `Instagram ${r.status}`);
   return j;
 }
 
-// 인스타는 공개 주소에 있는 사진만 가져간다
-async function upload(dataUrl, name) {
-  const { put } = await import('@vercel/blob');
-  const { url } = await put(name, Buffer.from(dataUrl.split(',')[1], 'base64'), { access: 'public', contentType: 'image/jpeg', addRandomSuffix: true });
-  return url;
-}
+const JPEG = /^data:image\/jpeg;base64,/;
+const upload = async (image, name) => (await put(name, Buffer.from(image.split(',')[1], 'base64'), { access: 'public', contentType: 'image/jpeg' })).url;
 
-const hash = s => createHash('sha256').update(String(s)).digest();
-const same = (a, b) => timingSafeEqual(hash(a), hash(b));
-
-export async function publish({ uid, caption, images }, { call = ig, put = upload, wait = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
-  const at = Date.now();
-  const urls = await Promise.all(images.map((x, i) => put(x, `ig/${at}-${i + 1}.jpg`)));
-  let creation_id;
-  if (urls.length === 1) {
-    ({ id: creation_id } = await call(`${uid}/media`, { image_url: urls[0], caption }));
-  } else {
-    const children = []; // 순서가 곧 장 순서라서 하나씩 만든다
-    for (const image_url of urls) children.push((await call(`${uid}/media`, { image_url, is_carousel_item: 'true' })).id);
-    ({ id: creation_id } = await call(`${uid}/media`, { media_type: 'CAROUSEL', children: children.join(','), caption }));
-  }
-  for (let n = 0; ; n++) {
-    const { status_code } = await call(`${creation_id}?fields=status_code`);
-    if (!status_code || status_code === 'FINISHED') break;
-    if (status_code !== 'IN_PROGRESS' || n >= 8) throw new Error('인스타그램이 사진을 받지 못했어요. 잠시 뒤에 다시 해 주세요');
-    await wait(1500);
-  }
-  const { id } = await call(`${uid}/media_publish`, { creation_id });
-  // 게시는 끝났으니 주소를 못 받아도 성공이다
-  const { permalink } = await call(`${id}?fields=permalink`).catch(() => ({}));
-  return { id, permalink };
+// 카드뉴스: 낱장을 순서대로 만들고 한 게시물로 묶는다 (한 장이면 그냥 사진 게시물)
+export async function container(uid, urls, caption, call = ig) {
+  if (urls.length === 1) return (await call(`${uid}/media`, { image_url: urls[0], caption })).id;
+  const children = [];
+  for (const image_url of urls) children.push((await call(`${uid}/media`, { image_url, is_carousel_item: 'true' })).id);
+  return (await call(`${uid}/media`, { media_type: 'CAROUSEL', children: children.join(','), caption })).id;
 }
 
 export default async function handler(req, res) {
-  const { IG_TOKEN, IG_USER_ID: uid, POST_KEY } = process.env;
-  if (!['GET', 'POST'].includes(req.method)) return res.status(405).json({ ok: false, error: 'GET 또는 POST만 돼요' });
-  if (!IG_TOKEN || !uid) return res.status(503).json({ ok: false, error: '인스타그램 계정이 연결되지 않았어요' });
+  if (req.method === 'GET') {
+    if (!process.env.IG_TOKEN || !process.env.IG_USER_ID) {
+      return res.status(503).json({ ok: false, error: '인스타그램 계정이 연결되지 않았어요' });
+    }
+    try {
+      const uid = process.env.IG_USER_ID;
+      const [me, mediaRes] = await Promise.all([
+        ig(`${uid}?fields=username,followers_count,media_count`),
+        ig(`${uid}/media?fields=id,caption,permalink,timestamp,media_type,like_count,comments_count&limit=6`),
+      ]);
+      const items = Array.isArray(mediaRes?.data) ? mediaRes.data : [];
+      const posts = await Promise.all(
+        items.slice(0, 6).map(async (m, idx) => {
+          let insights = null;
+          if (idx < 5) {
+            const ins = await ig(`${m.id}/insights?metric=reach,saved,shares,views`).catch(() => null);
+            if (Array.isArray(ins?.data)) {
+              insights = {};
+              ins.data.forEach(d => {
+                insights[d.name] = d.values?.[0]?.value ?? 0;
+              });
+            }
+          }
+          return {
+            id: m.id,
+            caption: String(m.caption || '').slice(0, 80),
+            permalink: m.permalink || '',
+            timestamp: m.timestamp || '',
+            media_type: m.media_type || '',
+            like_count: Number(m.like_count || 0),
+            comments_count: Number(m.comments_count || 0),
+            insights,
+          };
+        })
+      );
+      const summary = posts.reduce(
+        (acc, p) => {
+          acc.likes += p.like_count;
+          acc.comments += p.comments_count;
+          if (p.insights) {
+            acc.hasInsights = true;
+            acc.reach += Number(p.insights.reach || 0);
+            acc.saved += Number(p.insights.saved || 0);
+            acc.shares += Number(p.insights.shares || 0);
+            acc.views += Number(p.insights.views || 0);
+          }
+          return acc;
+        },
+        { likes: 0, comments: 0, reach: 0, saved: 0, shares: 0, views: 0, hasInsights: false }
+      );
+      return res.status(200).json({
+        ok: true,
+        username: me.username,
+        followers_count: me.followers_count ?? null,
+        media_count: me.media_count ?? posts.length,
+        summary,
+        posts,
+      });
+    } catch (e) {
+      return res.status(502).json({ ok: false, error: e.message });
+    }
+  }
+  if (req.method !== 'POST') return res.status(405).json({ error: 'GET 또는 POST만 돼요' });
+  const { key, caption = '', image, images = [image], dry } = req.body || {}; // image: 한 장, images: 카드뉴스 여러 장
+  if (process.env.POST_KEY && key !== process.env.POST_KEY) return res.status(401).json({ error: '게시 비밀번호가 틀렸어요' });
   try {
-    if (req.method === 'GET') return res.status(200).json({ ok: true, username: (await ig(`${uid}?fields=username`)).username });
-    const { key = '', caption = '', images, dry } = req.body || {};
-    if (!POST_KEY) return res.status(503).json({ ok: false, error: '게시 비밀번호(POST_KEY)를 먼저 정해 주세요' });
-    if (!same(key, POST_KEY)) return res.status(401).json({ ok: false, error: '게시 비밀번호가 달라요' });
-    const { username } = await ig(`${uid}?fields=username`);
-    if (dry) return res.status(200).json({ ok: true, username });
-    if (!Array.isArray(images) || !images.length || images.length > 10 || !images.every(x => typeof x === 'string' && JPEG.test(x))) return res.status(400).json({ ok: false, error: '사진(JPEG)은 1장부터 10장까지 올릴 수 있어요' });
-    if (typeof caption !== 'string' || caption.length > 2200) return res.status(400).json({ ok: false, error: '문구는 2200자까지예요' });
-    return res.status(200).json({ ok: true, username, ...(await publish({ uid, caption, images })) });
+    const uid = process.env.IG_USER_ID;
+    const me = await ig(`${uid}?fields=username`);
+    if (dry) return res.json({ ok: true, username: me.username });
+    if (!Array.isArray(images) || !images.length || !images.every(x => typeof x === 'string' && JPEG.test(x))) return res.status(400).json({ error: '사진(JPEG)이 필요해요' });
+    if (images.length > 10) return res.status(400).json({ error: '사진은 10장까지 올릴 수 있어요' });
+    if (caption.length > 2200) return res.status(400).json({ error: '문구는 2200자까지예요' });
+    const at = Date.now();
+    const urls = await Promise.all(images.map((x, i) => upload(x, `ig/${at}-${i + 1}.jpg`)));
+    const creation_id = await container(uid, urls, caption);
+    for (let i = 0; i < 8; i++) {
+      const st = await ig(`${creation_id}?fields=status_code`).catch(() => null);
+      if (!st || !st.status_code || st.status_code === 'FINISHED' || st.status_code === 'PUBLISHED') break;
+      if (st.status_code === 'ERROR' || st.status_code === 'EXPIRED') throw new Error(`인스타 이미지 처리 실패 (${st.status_code})`);
+      await new Promise(r => setTimeout(r, 1200));
+    }
+    const { id } = await ig(`${uid}/media_publish`, { creation_id });
+    const { permalink } = await ig(`${id}?fields=permalink`).catch(() => ({}));
+    res.json({ ok: true, id, permalink, username: me.username });
   } catch (e) {
-    console.error('ig', e.message);
-    return res.status(502).json({ ok: false, error: e.message });
+    res.status(502).json({ error: e.message });
   }
 }
