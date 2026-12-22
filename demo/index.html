@@ -140,9 +140,22 @@ background:#0B0B0C;box-shadow:inset 0 0 0 1.5px #2b2a29,inset 0 0 0 4px #A9A39A,
 #touch.tap::after{animation:tap .5s ease-out}
 @keyframes tap{0%{opacity:1;transform:scale(.7)}100%{opacity:0;transform:scale(1.7)}}
 
-/* 좁은 화면(휴대폰)에서는 폰 속 폰 대신 앱으로 보낸다 */
+/* 세로로 긴 창: 사장님은 왼쪽, 아이폰은 오른쪽 그대로 두고 소품만 덜어서 폰을 키운다 */
+.slim #stage{width:980px}
+.slim .sign,.slim .shelf,.slim .board{display:none}
+.slim #phone{left:546px}
+.slim #owner{left:18px;width:450px;height:480px}
+.slim #say{left:52px;top:auto;bottom:672px;width:430px}
+.slim #say::after{left:120px}
+.slim .tray{left:352px;bottom:131px;width:178px;height:76px}
+.slim .flow{left:22px;bottom:88px;gap:2px}
+.slim .flow button{height:46px;padding:0 15px;font-size:22px;line-height:46px}
+.slim .flow li+li::before{width:8px;height:8px;margin:0 7px 0 2px}
+.slim .ctl{left:30px;bottom:24px}
+
+/* 휴대폰에서는 폰 속 폰 대신 앱으로 보낸다 (JS의 SMALL과 같은 조건) */
 .open{display:none}
-@media (max-width:760px){
+@media (max-width:760px) and (pointer:coarse),(max-width:420px){
   body{overflow:auto;background:var(--wall)}
   #stage{position:relative;left:0;width:auto;height:100%;min-height:560px;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden}
   #phone,.sign,.shelf,.board,.tray,.flow,.ctl{display:none}
@@ -391,10 +404,12 @@ app.addEventListener('load',()=>{
 });
 
 /* ───────── 무대 크기 ───────── */
-const fit=()=>document.documentElement.style.setProperty('--k',Math.min(innerWidth/1600,innerHeight/900));
+const SMALL=matchMedia('(max-width:760px) and (pointer:coarse),(max-width:420px)');
+const fit=()=>{const slim=!SMALL.matches&&innerWidth/innerHeight<1.42;document.body.classList.toggle('slim',slim);document.documentElement.style.setProperty('--k',Math.min(innerWidth/(slim?980:1600),innerHeight/900))};
 addEventListener('resize',fit);fit();
 setBeat(0);
-if(innerWidth>760)reset();
+if(!SMALL.matches)reset();
+SMALL.addEventListener('change',()=>{fit();if(!SMALL.matches&&app.contentWindow.location.href==='about:blank')reset()}); // 좁게 열었다가 넓혀도 앱이 뜬다
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script>
 </body>
