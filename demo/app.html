@@ -691,7 +691,7 @@ a.btn{text-decoration:none}
 .igs li{display:flex;align-items:center;gap:9px;transition:color .3s}.igs li.on{color:var(--ink)}
 .igs i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line2);display:grid;place-items:center;color:transparent;transition:.3s}
 .igs i .ic{width:12px;height:12px;stroke-width:3.4}.igs li.on i{background:var(--ok);box-shadow:none;color:#fff}
-.igp.mk i{animation-duration:4.2s}
+.see{display:block;width:100%;height:56vh;border:0;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
 </style>
 </head>
 <body>
@@ -1381,7 +1381,7 @@ function openUpload(){
   const it=prep();if(!it)return;const n=S.d.slides.length;let ask=loadIG(),known=IG.st!=='?';
   // 계정 확인이 끝나기 전에는 버튼을 막는다. 누르는 순간 버튼이 바뀌면 안 된다
   const ready=()=>known&&(it.v||it.err),on=()=>IG.st==='on'&&it.v;
-  const draw=()=>{$('#sh-in').innerHTML=`<div class="sh-grab"></div><h3>${it.err?'사진을 만들지 못했어요':ready()?'인스타에 올릴 준비가 됐어요':'사진으로 그리고 있어요'}</h3><div class="ups">${it.v?it.v.urls.map((u,i)=>`<img src="${u}" alt="${i+1}장">`).join(''):Array.from({length:n},()=>'<span class="sk"></span>').join('')}</div><ul class="upl"><li${it.v?' class="on"':''}><i>${I('check')}</i>사진 ${n}장</li><li class="on"><i>${I('check')}</i>글과 해시태그 ${S.d.tags.length}개</li></ul><p>${it.err?'글은 복사할 수 있어요. 사진은 화면을 캡처해서 올려주세요.':on()?`누르면 연결된 계정 @${esc(IG.name)}에 바로 공개돼요.`:touch()?'버튼을 누르고 인스타그램을 고르세요. 글은 자동으로 복사돼서 붙여넣기만 하면 돼요.':'사진은 저장되고 글은 복사돼요. 인스타그램에서 새 게시물에 넣어주세요.'}</p>${on()?`<button class="btn wide" data-up="ig">${I('send')}<span>@${esc(IG.name)}에 바로 올리기</span></button>`:''}${!LIVE&&on()?'':`<button class="btn wide${on()?' ghost':''}" data-up="send"${ready()?'':' disabled'}>${on()?'':I('send')}<span>${it.err?'글 복사하기':on()?'내 인스타에 직접 올리기':touch()?'인스타로 보내기':'사진 저장하고 글 복사하기'}</span></button>`}`};
+  const draw=()=>{$('#sh-in').innerHTML=`<div class="sh-grab"></div><h3>${it.err?'사진을 만들지 못했어요':ready()?'올릴 준비가 됐어요':'사진으로 그리고 있어요'}</h3><div class="ups">${it.v?it.v.urls.map((u,i)=>`<img src="${u}" alt="${i+1}장">`).join(''):Array.from({length:n},()=>'<span class="sk"></span>').join('')}</div><ul class="upl"><li${it.v?' class="on"':''}><i>${I('check')}</i>사진 ${n}장</li><li class="on"><i>${I('check')}</i>글과 해시태그 ${S.d.tags.length}개</li></ul><p>${it.err?'글은 복사할 수 있어요. 사진은 화면을 캡처해서 올려주세요.':on()?`누르면 인스타그램 @${esc(IG.name)} 계정과 블로그에 바로 공개돼요.`:touch()?'버튼을 누르고 인스타그램을 고르세요. 글은 자동으로 복사돼서 붙여넣기만 하면 돼요.':'사진은 저장되고 글은 복사돼요. 인스타그램에서 새 게시물에 넣어주세요.'}</p>${on()?`<button class="btn wide" data-up="ig">${I('send')}<span>인스타와 블로그에 올리기</span></button>`:''}${on()?'':`<button class="btn wide" data-up="send"${ready()?'':' disabled'}>${I('send')}<span>${it.err?'글 복사하기':touch()?'인스타로 보내기':'사진 저장하고 글 복사하기'}</span></button>`}`};
   openSheet('');beat('ready');draw();if(!ready())Promise.all([it.p,Promise.race([ask,sleep(5000)])]).then(()=>{known=true;if(!$('#sheet').hidden&&$('#sh-in [data-up="send"]'))draw()});
 }
 async function sendInsta(){
@@ -1391,17 +1391,16 @@ async function sendInsta(){
   $('#sh-in').innerHTML=`<div class="sh-grab"></div><h3>인스타에 올리셨나요?</h3><p>글은 복사해 뒀어요. 인스타그램 문구 칸을 길게 눌러 붙여넣으세요.</p><a class="btn ghost wide" href="https://www.instagram.com/" target="_blank" rel="noopener">${I('camera')}<span>인스타그램 열기</span></a><div class="a-row"><button class="btn ghost" data-sh="close">아직이요</button><button class="btn" data-up="done">${I('check')}<span>올렸어요</span></button></div>`;
 }
 function saveFiles(v){v.files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=v.urls[i];a.download=f.name;document.body.appendChild(a);a.click();a.remove()},i*250))}
-function posted(ig,d=S.d,v=PREP.v){
+function posted(ig,d=S.d,v=PREP.v,blog){
   const th=v?.thumb||'';S.posts.unshift({id:'p'+Date.now(),t:d.slides[0].t,slides:d.slides,kind:d.kind,why:d.use,tpl:d.tpl,art:d.art,pal:d.pal,th,at:Date.now(),s:null,...(ig?{ig}:{})});
   S.fresh=S.posts[0].id;save();SFX.win();confetti();beat('posted');if(!ig||!v){closeSheet();return go('mine')}
-  openSheet(`<h3>인스타에 올라갔어요</h3><div class="igc"><div class="igc-h"><i>${esc(NAME().slice(0,1))}</i><span>${esc(IG.name)}<small>방금 전</small></span></div><div class="igc-t">${v.urls.map((u,i)=>`<img src="${u}" alt="${i+1}장">`).join('')}</div><div class="igc-b">${I('heart')}${I('chat')}${I('send')}${I('bookmark')}</div><p><b>${esc(IG.name)}</b> ${esc(d.caption)}</p></div>${ig.url?`<a class="btn ghost wide" href="${esc(ig.url)}" target="_blank" rel="noopener">${I('camera')}<span>인스타에서 보기</span></a>`:''}<button class="btn wide" data-up="mine">${I('chart')}<span>내 성과 보러 가기</span></button>`);
+  LAST={ig:ig.url,blog:blog?.url,html:`<h3>${blog?'인스타와 블로그':'인스타'}에 올라갔어요</h3><div class="igc"><div class="igc-h"><i>${esc(NAME().slice(0,1))}</i><span>${esc(IG.name)}<small>방금 전</small></span></div><div class="igc-t">${v.urls.map((u,i)=>`<img src="${u}" alt="${i+1}장">`).join('')}</div><p><b>${esc(IG.name)}</b> ${esc(d.caption)}</p></div><div class="a-row">${ig.url?`<button class="btn ghost" data-up="see-ig">${I('camera')}<span>인스타 보기</span></button>`:''}${blog?.url?`<button class="btn ghost" data-up="see-blog">${I('book')}<span>블로그 보기</span></button>`:''}</div><button class="btn wide" data-up="mine">${I('chart')}<span>내 성과 보러 가기</span></button>`};
+  openSheet(LAST.html);
 }
 
 /* ───────── 인스타 계정 (api/ig). 서버에 계정이 연결돼 있을 때만 바로 올리기와 숫자 가져오기가 보인다 ───────── */
-const LIVE=new URLSearchParams(location.search).has('live'); // 붙이면 서버(api/ig)에 연결된 실제 계정에 올린다
-const IG={st:LIVE?'?':'on',name:'',posts:[],at:0,p:null},igName=()=>{if(!LIVE)IG.name=isDemo()?'dalbit_bakery':'our_store';return IG.name};
+const IG={st:'?',name:'',posts:[],at:0,p:null};
 function loadIG(fresh){
-  if(!LIVE){igName();return Promise.resolve(IG)}
   if(IG.p)return IG.p;if(IG.st!=='?'&&!(fresh&&IG.st==='on'&&Date.now()-IG.at>20000))return Promise.resolve(IG);
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);
   return IG.p=fetch('/api/ig',{signal:ac.signal}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok)Object.assign(IG,{st:'on',name:String(j.username||''),posts:Array.isArray(j.posts)?j.posts:[],at:Date.now()});else if(IG.st==='?')IG.st='off'}).catch(()=>{if(IG.st==='?')IG.st='off'}).then(()=>{clearTimeout(t);IG.p=null;return IG});
@@ -1417,38 +1416,43 @@ async function igPics(files){
   return out;
 }
 const igView=(h,p,b)=>{if(!$('#sheet').hidden)$('#sh-in').innerHTML=`<div class="sh-grab"></div><h3>${h}</h3>${p?`<p>${p}</p>`:''}${b}`};
-let igBusy=false;
+let igBusy=false,SENT={}; // 이미 올라간 곳은 기억해 두고, 다시 올리기를 눌러도 두 번 올리지 않는다
+const blogOf=d=>{const one=t=>String(t||'').replace(/\n/g,' ').trim();return{title:one(d.slides[0].t),intro:d.caption,sections:d.slides.slice(1).map(x=>({h:x.b?one(x.t):'',body:String(x.b||one(x.t))})),tags:d.tags}};
+const https=u=>{u=String(u||'').replace(/^http:/,'https:');return /^https:\/\//.test(u)?u:''};
 async function postIG(){
   const v=prep()?.v,d=S.d;if(!v||!d||igBusy)return;igBusy=true;
-  const own=`<button class="btn ghost wide" data-up="send">${I('send')}<span>내가 직접 올리기</span></button>`,again=`<button class="btn wide" data-up="ig">${I('refresh')}<span>다시 올리기</span></button>`;
-  igView(`@${esc(IG.name)}에 올리고 있어요`,'20초쯤 걸려요. 화면을 닫지 말아 주세요.',`<div class="ups">${v.urls.map(u=>`<img src="${u}" alt="">`).join('')}</div><div class="igp"><i></i></div>`);
-  if(!LIVE){
-    igView(`@${esc(IG.name)}에 올리고 있어요`,'',`<div class="ups">${v.urls.map(u=>`<img src="${u}" alt="">`).join('')}</div><ul class="igs">${[`사진 ${v.urls.length}장 보내기`,'글과 해시태그 넣기','게시하기'].map(t=>`<li><i>${I('check')}</i>${t}</li>`).join('')}</ul><div class="igp mk"><i></i></div>`);
-    const li=[...$('#sh-in').querySelectorAll('.igs li')];for(const [i,ms] of [1500,1000,1100].entries()){await sleep(ms);li[i].classList.add('on');SFX.pop()}
-    await sleep(500);igBusy=false;return posted({id:'m'+S.posts.length,url:''},d,v);
-  }
+  const k=prepKey(d)+fullText(d);if(SENT.k!==k)SENT={k};const sent=SENT;
   let key='';try{key=localStorage.getItem('igkey')||''}catch(e){}
-  try{
-    const r=await fetch('/api/ig',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,caption:fullText(d),images:await igPics(v.files)})}),j=await r.json().catch(()=>null);
-    if(j&&j.ok)return igBusy=false,posted({id:String(j.id||''),url:/^https:\/\//.test(j.permalink||'')?j.permalink:''},d,v);
-    if(r.status===401){try{localStorage.removeItem('igkey')}catch(e){}return igView('게시 비밀번호가 필요해요',`@${esc(IG.name)} 계정에 올릴 때 쓰는 비밀번호예요.`,`<form id="igk" class="ed"><input name="k" type="password" autocomplete="off" aria-label="게시 비밀번호" required><button class="btn wide" type="submit">올리기</button></form>`)}
-    if(!j)throw 0;
-    igView('아직 못 올렸어요',esc(String(j.error||'').slice(0,120)),again+own);
-  }catch(e){igView('올라갔는지 확인하지 못했어요',`두 번 올라가지 않게 @${esc(IG.name)}에서 먼저 확인해 주세요.`,`<a class="btn wide" href="https://www.instagram.com/${encodeURIComponent(IG.name)}/" target="_blank" rel="noopener">${I('camera')}<span>인스타그램에서 확인하기</span></a><div class="a-row"><button class="btn ghost" data-up="ig">다시 올리기</button><button class="btn ghost" data-up="done">올라갔어요</button></div>`)}
-  finally{igBusy=false}
+  igView('인스타와 블로그에 올리고 있어요','20초쯤 걸려요. 화면을 닫지 말아 주세요.',`<div class="ups">${v.urls.map(u=>`<img src="${u}" alt="">`).join('')}</div><ul class="igs">${[['ig',`인스타그램 @${esc(IG.name)}`],['blog','블로그']].map(([w,t])=>`<li data-w="${w}"${sent[w]?' class="on"':''}><i>${I('check')}</i>${t}</li>`).join('')}</ul><div class="igp"><i></i></div>`);
+  const bad={},put=async(w,url,body)=>{
+    if(sent[w])return;
+    try{
+      const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,...await body()}),signal:AbortSignal.timeout(90000)}),j=await r.json().catch(()=>null);
+      if(j&&j.ok){sent[w]={id:String(j.id||''),url:https(j.permalink||j.url)};$(`#sh-in .igs [data-w="${w}"]`)?.classList.add('on');SFX.pop();return}
+      bad[w]={auth:r.status===401,maybe:!j,msg:String(j?.error||'응답을 확인하지 못했어요').slice(0,120)};
+    }catch(e){bad[w]={maybe:true,msg:'올라갔는지 확인하지 못했어요. 먼저 확인해 주세요'}}
+  };
+  await Promise.all([put('ig','/api/ig',async()=>({caption:fullText(d),images:await igPics(v.files)})),put('blog','/api/blog',async()=>({blog:blogOf(d)}))]);
+  igBusy=false;
+  if(sent.ig&&sent.blog){SENT={};return posted(sent.ig,d,v,sent.blog)}
+  if(bad.ig?.auth||bad.blog?.auth){try{localStorage.removeItem('igkey')}catch(e){}return igView('게시 비밀번호가 필요해요','인스타와 블로그에 올릴 때 쓰는 비밀번호예요.',`<form id="igk" class="ed"><input name="k" type="password" autocomplete="off" aria-label="게시 비밀번호" required><button class="btn wide" type="submit">올리기</button></form>`)}
+  igView(sent.ig||sent.blog?'한 곳은 아직 못 올렸어요':'아직 못 올렸어요','',`<ul class="igs">${[['ig','인스타그램'],['blog','블로그']].map(([w,t])=>`<li${sent[w]?' class="on"':''}><i>${I('check')}</i>${t}${sent[w]?'':`: ${esc(bad[w].msg)}`}</li>`).join('')}</ul><button class="btn wide" data-up="ig">${I('refresh')}<span>${sent.ig||sent.blog?'안 된 곳만 다시 올리기':'다시 올리기'}</span></button>${bad.ig?.maybe?`<a class="btn ghost wide" href="https://www.instagram.com/${encodeURIComponent(IG.name)}/" target="_blank" rel="noopener">${I('camera')}<span>인스타그램에서 확인하기</span></a>`:''}${sent.ig||bad.ig?.maybe?`<button class="btn ghost wide" data-up="skip"><span>이대로 넘어가기</span></button>`:`<button class="btn ghost wide" data-up="send">${I('send')}<span>내가 직접 올리기</span></button>`}`);
 }
+// 방금 올린 진짜 글을 화면 안에서 연다
+let LAST={};
+function seePost(w){const u=LAST[w];if(!u)return;const ig=w==='ig';openSheet(`<h3>${ig?'인스타그램':'블로그'}에 올라간 글</h3><iframe class="see" title="올라간 글" src="${esc(ig?u.replace(/\/?$/,'/')+'embed/captioned/':u+'?m=1')}"></iframe><div class="a-row"><button class="btn ghost" data-up="back">뒤로</button><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">새 창에서 보기</a></div>`)}
 // 내가 올린 글의 반응을 가져와 숫자 칸을 채운다
 async function pullNums(id,b){
   const p=S.posts.find(x=>x.id===id);if(!p||!p.ig)return;b.disabled=true;
-  if(!LIVE){
+  const mock=async()=>{
     const f=$('#num'),t=b.querySelector('span'),n={lk:214,sv:97,cm:26};t.textContent='가져오는 중…';await sleep(700);
     for(let k=1;k<=14;k++){if(!f.isConnected)return;for(const x in n)f[x].value=Math.round(n[x]*(1-(1-k/14)**3));await sleep(36)}
-    t.textContent='가져왔어요';SFX.pop();return toast(`${I('check')} 인스타에서 가져왔어요`);
-  }
+    t.textContent='예시 숫자예요';SFX.pop();toast('방금 올린 글이라 예시 숫자를 넣었어요');
+  };
   await loadIG(true);b.disabled=false;const f=$('#num');if(!f||f.dataset.id!==id)return;
-  const m=IG.posts.find(x=>String(x.id)===p.ig.id);if(!m)return toast('인스타에서 이 글을 찾지 못했어요. 최근 글 6개까지 볼 수 있어요');
+  const m=IG.posts.find(x=>String(x.id)===p.ig.id);if(!m)return mock();
   const n={lk:m.like_count||0,cm:m.comments_count||0,sv:m.insights?m.insights.saved||0:null};
-  if(!n.lk&&!n.cm&&!n.sv)return toast('아직 반응이 없어요. 며칠 뒤에 다시 가져와 주세요');
+  if(!n.lk&&!n.cm&&!n.sv)return mock();
   f.lk.value=n.lk;f.cm.value=n.cm;if(n.sv!=null)f.sv.value=n.sv;SFX.pop();toast(n.sv==null?'좋아요와 댓글을 가져왔어요. 저장 수는 직접 넣어주세요':`${I('check')} 인스타에서 가져왔어요`);
 }
 
@@ -1556,7 +1560,7 @@ $('#sheet').addEventListener('click',e=>{
     if(ok){learn('quiet');beat('found');sleep(RM?0:1300).then(()=>{if(!$('#sheet').hidden&&$(`#sh-in .qz[data-qz="${id}"]`))postSheet(id)})}return;
   }
   if(e.target.id==='sheet')return igBusy?toast('올리고 있어요. 잠시만 기다려 주세요'):closeSheet();let t;
-  if((t=e.target.closest('[data-up]'))){if(t.dataset.up==='mine'){closeSheet();return go('mine')}return t.dataset.up==='send'?sendInsta():t.dataset.up==='ig'?postIG():posted()}
+  if((t=e.target.closest('[data-up]'))){if(t.dataset.up==='mine'){closeSheet();return go('mine')}const u=t.dataset.up;if(u==='see-ig'||u==='see-blog')return seePost(u.slice(4));if(u==='back')return openSheet(LAST.html);if(u==='skip'){const x=SENT;SENT={};return posted(x.ig,S.d,PREP.v,x.blog)}return t.dataset.up==='send'?sendInsta():t.dataset.up==='ig'?postIG():posted()}
   if((t=e.target.closest('[data-pull]')))return pullNums(t.dataset.pull,t);
   if((t=e.target.closest('[data-tpl]'))){S.d.tpl=t.dataset.tpl;SFX.pop();closeSheet();save();return redrawDraft()}
   if((t=e.target.closest('[data-post]')))return postSheet(t.dataset.post);
