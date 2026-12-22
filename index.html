@@ -1162,6 +1162,15 @@ function scoreChannels(){
     {id:'shorts',name:'유튜브 쇼츠',icon:'play',score:38+((has('10대')||has('20대'))?22:0)+(t==='shop'?10:0),why:'짧은 영상 하나로 새로운 손님에게 닿아요'}];
   return L2.map(x=>({...x,score:Math.max(28,Math.min(96,x.score))})).sort((a,b)=>b.score-a.score);
 }
+// BE(marketok-be)가 연결돼 있으면 /api/channels로 점수를 받고, 실패하면 아래 scoreChannels()로 계산한다
+async function channelScores(){
+  if(BE){try{
+    const r=await beFetch('/api/channels',{bizType:S.biz.type||'cafe',ages:S.ans.age||[],why:S.ans.why||[]},5000);
+    const L=Array.isArray(r&&r.channels)?r.channels.filter(x=>x&&x.id&&x.name&&Number.isFinite(x.score)).map(x=>({id:x.id,name:clip(x.name,30),icon:x.icon||'store',score:x.score,why:clip(x.why,80)})):[];
+    if(L.length)return L;
+  }catch(e){}}
+  return scoreChannels();
+}
 function tplPost(v){
   const ty=TY(),P=ty.product,mo=MO(),ct=S.post.type||'behind',tone=S.post.tone||'다정하게';
   const hooks={behind:[`${j(P,'이','가')} 태어나는 1분`,`매일 아침, ${j(P,'을','를')} 만드는 손`,'이 과정, 처음 공개해요'],new:[`이번 주 새로 나온 ${P}`,`${mo}에 딱, 새 ${P}`,`드디어 나왔어요, ${P}`],review:['"또 올게요" 그 한마디',`단골손님이 고른 ${P}`,'손님이 남긴 한 줄 후기'],event:[`${mo} 손님께 작은 선물`,`이번 주만, ${P} 하나 더`,'저장하면 쓸 수 있는 혜택']};
@@ -1187,9 +1196,9 @@ const CHURL={insta:'https://www.instagram.com/',place:'https://new.smartplace.na
 function openCh(id){try{navigator.clipboard.writeText(postText()).catch(()=>{})}catch(e){}window.open(CHURL[id]||CHURL.insta,'_blank','noopener');toast(`${I('check')} 문구를 복사했어요. ${esc(chName(id))}에 붙여넣기만 하면 돼요`)}
 async function sharePost(){const text=postText();if(navigator.share){try{await navigator.share({title:NAME(),text});return}catch(e){if(e&&e.name==='AbortError')return}}copyText(text)}
 const clip=(s,n)=>String(s??'').replace(/[\u0000-\u0008]/g,'').slice(0,n);
-async function aiJSON(prompt){
+async function aiJSON(prompt,kind='chat',meta){
   if(!ai)return null;
-  try{return await Promise.race([ai.json(prompt,{modelTier:'default'}),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),30000))])}
+  try{return await Promise.race([ai.be?ai.json(prompt,{kind,meta}):ai.json(prompt,{modelTier:'default'}),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),30000))])}
   catch(e){if(e&&e.code==='not_granted'){ai=null;renderChatHead()}return null}
 }
 async function genPost(v){
@@ -1200,7 +1209,7 @@ async function genPost(v){
 대표 손님: ${p.name}(${p.age}세, ${p.job}). 주로 ${S.ans.when||'퇴근길 저녁'}에 옴. 원하는 것: ${p.goal}. 불편한 것: ${p.pain}
 채널: ${S.channels.map(chName).join(', ')||'인스타그램 릴스'} / 콘텐츠 종류: ${ct?ct.label:'만드는 과정'} / 말투: ${S.post.tone||'다정하게'} / 변형 번호: ${v}
 규칙: 첫 줄에 손님의 상황을 넣어 멈추게 하고(훅), 마지막 줄은 구체적인 행동 유도(CTA). 과장·허위 표현과 이모지는 쓰지 않는다. 실제로 없는 할인율·수치를 지어내지 않는다.
-JSON 하나만 출력: {"slides":[{"k":"표지 위 작은 문구 12자 이내","t":"표지 제목, hook과 같게","b":"표지 부제 20자 이내"},{"q":"손님이 물을 법한 질문 15자 이내","t":"카드 제목 16자 이내","b":"설명 40자 이내"},{"q":"","t":"","b":""},{"q":"","t":"","b":""},{"t":"마지막 카드 CTA 16자 이내","b":"보조 문구 20자 이내"}],"hook":"이미지 위에 올릴 18자 이내 문구","caption":"본문 3~4줄, 줄바꿈은 \\n","tags":["# 없이 해시태그 6개"],"shots":[{"title":"장면 이름 8자 이내","tip":"촬영 팁 20자 이내"},{"title":"","tip":""},{"title":"","tip":""}]}`);
+JSON 하나만 출력: {"slides":[{"k":"표지 위 작은 문구 12자 이내","t":"표지 제목, hook과 같게","b":"표지 부제 20자 이내"},{"q":"손님이 물을 법한 질문 15자 이내","t":"카드 제목 16자 이내","b":"설명 40자 이내"},{"q":"","t":"","b":""},{"q":"","t":"","b":""},{"t":"마지막 카드 CTA 16자 이내","b":"보조 문구 20자 이내"}],"hook":"이미지 위에 올릴 18자 이내 문구","caption":"본문 3~4줄, 줄바꿈은 \\n","tags":["# 없이 해시태그 6개"],"shots":[{"title":"장면 이름 8자 이내","tip":"촬영 팁 20자 이내"},{"title":"","tip":""},{"title":"","tip":""}]}`,'post',{bizType:S.biz.type||'cafe',storeName:NAME(),channels:S.channels,contentType:S.post.type||'behind',tone:S.post.tone||'다정하게',variant:v});
     if(r&&typeof r.hook==='string'&&typeof r.caption==='string'){
       const base=tplPost(v);const sh=Array.isArray(r.shots)?r.shots.filter(x=>x&&x.title).slice(0,3).map(x=>({title:clip(x.title,16),tip:clip(x.tip,40)})):[];
       const sl=Array.isArray(r.slides)&&r.slides.length===5&&r.slides.every(x=>x&&typeof x.t==='string'&&x.t)?r.slides.map(x=>({k:clip(x.k,24),q:clip(x.q,30),t:clip(x.t,36),b:clip(x.b,90)})):base.slides;
@@ -1246,7 +1255,7 @@ const AG={
     if(S.biz.worries.includes('insta')||S.biz.level==='agency')await bot('그 전에, 인스타가 효과 없었던 이유부터요.',Card(T('채널이 틀렸다기보다…','h3'),T('"누구에게, 무엇을" 말할지 정하지 않고 올렸을 가능성이 커요. 대행사도 사장님 손님을 모르면 평균적인 글을 올리게 돼요. 이제 손님이 정해졌으니 달라져요.'),T('지금 1단계에서 그 빈칸을 채웠어요','caption')));
     await bot('채널을 고르는 기준은 딱 하나예요.',LESSON.channel);
   },
-  async channels(){const L2=scoreChannels();await bot('답변을 바탕으로 채널마다 점수를 매겨봤어요.',Col(T('처음엔 1~2개만! 점수가 높은 두 곳을 골라뒀어요. 눌러서 바꿀 수 있어요.','caption'),{ScoreList:{items:L2,selections:{path:'/ch'},maxAllowedSelections:2}},Btn('이 채널로 시작할게요','ch_pick',{sel:{path:'/ch'}},{needs:'/ch',icon:'arrowR'})),{dm:{'/ch':L2.slice(0,2).map(x=>x.id)}})},
+  async channels(){const L2=await channelScores();await bot('답변을 바탕으로 채널마다 점수를 매겨봤어요.',Col(T('처음엔 1~2개만! 점수가 높은 두 곳을 골라뒀어요. 눌러서 바꿀 수 있어요.','caption'),{ScoreList:{items:L2,selections:{path:'/ch'},maxAllowedSelections:2}},Btn('이 채널로 시작할게요','ch_pick',{sel:{path:'/ch'}},{needs:'/ch',icon:'arrowR'})),{dm:{'/ch':L2.slice(0,2).map(x=>x.id)}})},
   async ch_pick({sel},m,el){S.channels=sel;if(!S.miles.includes('pick_channel'))gain(5,el);mile('pick_channel');save();await bot(`좋아요! ${sel.map(chName).join(' + ')}${sel.length>1?'로':j(chName(sel[0]),'으로','로').slice(chName(sel[0]).length)} 시작해요.`);await AG.ch_quiz()},
   async ch_quiz(){await bot('잘 기억하셨는지 볼까요?',quizChannel())},
   async ct_intro(){await bot('3단계, 드디어 첫 게시물이에요! 어떤 이야기를 올려볼까요?',Col({ChoiceCards:{options:CTYPES,selections:{path:'/ct'},maxAllowedSelections:1}},Btn('이걸로 할게요','ct_pick',{sel:{path:'/ct'}},{needs:'/ct',icon:'arrowR'})))},
@@ -1298,6 +1307,19 @@ async function resume(){
 
 /* ───────── free chat: Claude answers as A2UI (when available) or keyword fallback ───────── */
 let ai=null;
+/* ───────── 로컬 BE (marketok-be) ───────── */
+const BE_URL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8000':null;
+let BE=false;
+async function beFetch(path,body,ms){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);
+  try{
+    const r=await fetch(BE_URL+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal}:{signal:ac.signal});
+    if(!r.ok)throw new Error('BE '+r.status);
+    return await r.json();
+  }finally{clearTimeout(t)}
+}
+// window.claude의 sample 객체와 같은 자리에 들어가는 BE 어댑터. 실패하면 throw → aiJSON이 null → 템플릿
+const beAI={be:true,json:async(prompt,{kind='chat',meta}={})=>(await beFetch('/api/generate',{kind,prompt,meta:meta||{}},29000)).result};
 const ALLOW=new Set(['Column','Row','Card','Text','Lesson','Checklist','KPIs','Bars','Steps','Plan','Button','Tags']);
 function clean(n,d=0){
   if(!n||typeof n!=='object'||Array.isArray(n)||d>5)return null;
@@ -1573,7 +1595,10 @@ async function installHelp(){
 try{if('serviceWorker' in navigator&&window.top===window&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('/sw.js').catch(()=>{})}catch(e){}
 
 /* ───────── boot ───────── */
-(async()=>{try{const s=await window.claude?.use?.('sample');if(s){ai=s;renderChatHead()}}catch(e){}})();
+(async()=>{try{const s=await window.claude?.use?.('sample');if(s){ai=s;renderChatHead()}}catch(e){}
+  // Claude 아티팩트 밖에서는 로컬 BE에 붙어본다. AI 호출은 BE가 대신하고, 실패하면 지금처럼 템플릿으로 답한다.
+  if(!ai&&BE_URL){try{const h=await beFetch('/api/health',null,2000);if(h&&h.status==='ok'){BE=true;if(!ai){ai=beAI;renderChatHead()}}}catch(e){}}
+})();
 function start(d){
   let st=d&&d.v===1?d:null;
   if(!st){try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}

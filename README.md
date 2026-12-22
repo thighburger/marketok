@@ -43,8 +43,18 @@ python3 -m http.server 5178
 npx vercel deploy --prod
 ```
 
+## 백엔드 연동 (marketok-be)
+
+로컬에서 열면(`localhost`·`127.0.0.1`) 앱이 `http://localhost:8000`의 백엔드를 찾아요. 찾으면 이렇게 동작해요.
+
+- **채널 추천 점수**: `POST /api/channels`에서 받아요.
+- **AI 문구·자유 질문 답변**: `POST /api/generate`가 Gemini를 대신 불러요. API 키는 백엔드에만 있어요. 생성한 게시물은 백엔드 DB에 기록돼요.
+
+백엔드가 꺼져 있거나 실패하면 지금처럼 앱 안의 점수 계산과 템플릿 문구로 답해요.
+Vercel 배포본과 Claude 아티팩트에서는 백엔드를 찾지 않아서 동작이 그대로예요.
+
 ## 참고
 
 - 성과 숫자는 모두 예시 데이터예요.
-- Claude 아티팩트 안에서 열면 게시물 문구와 자유 질문 답변을 Claude가 만들고, 그 밖의 곳(Vercel 등)에서는 미리 써둔 템플릿 문구로 답해요.
+- Claude 아티팩트 안에서 열면 게시물 문구와 자유 질문 답변을 Claude가 만들고, 로컬에서 백엔드와 함께 열면 백엔드(Gemini)가 만들어요. 그 밖의 곳(Vercel 등)에서는 미리 써둔 템플릿 문구로 답해요.
 - 진행 상황은 브라우저의 localStorage에 저장돼요.
