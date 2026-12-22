@@ -272,6 +272,7 @@ const $=s=>document.querySelector(s);
 /* ───────── 이야기: 앱 화면(stepOf)마다 사장님 대사 하나 ───────── */
 const BEATS=[
   {id:'problem',mood:'worry',say:'대행사에 맡겼는데\n왜 안 됐는지\n모르겠어요.'},
+  {id:'start',mood:'look',say:'마케팅은 모르는데\n저도 할 수 있을까요?'},
   {id:'feed',mood:'look',say:'다른 빵집에선\n이런 글이 터졌네요?'},
   {id:'learn',mood:'look',say:'음, 나라면\n어디서 멈출까?'},
   {id:'wrong',mood:'worry',say:'어, 저는 늘\n이렇게 올렸는데요.'},
@@ -279,15 +280,20 @@ const BEATS=[
   {id:'build',mood:'look',say:'우와, 여럿이\n한꺼번에 만드네요.'},
   {id:'ask',mood:'ask',say:'그건 제가\n제일 잘 알죠!'},
   {id:'together',mood:'aha',say:'어, 제 대답이\n첫 줄이 됐어요!'},
+  {id:'made',mood:'aha',say:'와, 진짜\n우리 가게 글이네요!'},
   {id:'edit',mood:'ask',say:'고치고 싶은 건\n말로 하면 되죠?'},
-  {id:'edited',mood:'aha',say:'말만 했는데\n바로 고쳐졌어요!'},
+  {id:'editing',mood:'look',say:'말만 했는데\n알아서들 고치네요.'},
+  {id:'edited',mood:'aha',say:'딱 제가\n말한 대로예요!'},
   {id:'ready',mood:'look',say:'이제 인스타에\n올려 볼게요.'},
   {id:'posted',mood:'cheer',say:'올렸다!\n제가 직접 했어요.'},
+  {id:'num',mood:'look',say:'며칠 지났으니까\n반응을 볼까요?'},
   {id:'result',mood:'aha',say:'저장이 이렇게나\n많이 됐어요?'},
   {id:'quiet',mood:'look',say:'그럼 대행사 글은\n왜 조용했을까요?'},
+  {id:'found',mood:'aha',say:'멈춰서 볼 이유가\n하나도 없었네요.'},
+  {id:'fixed',mood:'look',say:'빠진 걸 넣어서\n제가 살려 볼게요.'},
   {id:'end',mood:'cheer',say:'맡길 땐 몰랐는데\n같이 해 보니까\n알겠어요.'}];
 // [이름, 눌렀을 때 갈 대사, 같은 단계인 대사…]
-const FLOW=[['탐색','feed'],['배우기','learned','learn','wrong'],['만들기','build','ask','together','edit','edited'],['올리기','ready','posted'],['성과','result','quiet','end']];
+const FLOW=[['탐색','feed','start'],['배우기','learned','learn','wrong'],['만들기','build','ask','together','made','edit','editing','edited'],['올리기','ready','posted'],['성과','result','num','quiet','found','fixed','end']];
 let beat=-1;
 $('#flow').innerHTML=FLOW.map(f=>`<li><button type="button" data-b="${f[1]}">${f[0]}</button></li>`).join('');
 function setBeat(i){
@@ -298,7 +304,7 @@ function setBeat(i){
 }
 const toBeat=id=>{const i=BEATS.findIndex(b=>b.id===id);if(i>=0)setBeat(i)};
 $('#flow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)toBeat(b.dataset.b)});
-let lastStep='feed';
+let lastStep='start';
 /* 앱이 body에 적어 두는 지금 단계(data-beat)와 상태바 색(data-bar)을 따라간다 */
 function follow(d){
   const sync=()=>{const b=d.body.dataset.beat;const v=d.body.dataset.bar;phone.classList.toggle('light',v==='light');phone.classList.toggle('mid',v==='mid');if(b&&b!==lastStep){lastStep=b;if(!locked())toBeat(b)}};
@@ -315,7 +321,7 @@ tick();setInterval(tick,5000);
 
 const LIVE=new URLSearchParams(location.search).has('live'); // 붙이면 실제 인스타 계정에 올린다
 function reset(){
-  lastStep='feed';lock(true);
+  lastStep='start';lock(true);
   app.contentWindow.location.replace('/demo/app.html?'+(LIVE?'live&':'')+'t='+Date.now());
 }
 $('#reset').addEventListener('click',()=>{reset();$('#reset').blur()});
