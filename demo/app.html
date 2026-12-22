@@ -283,7 +283,7 @@ h1,h2,h3,h4,p{margin:0}
 .df b{display:flex;gap:6px;align-items:flex-start;font-weight:700;font-size:15.5px}
 .df .ic{width:17px;height:17px;color:var(--brand);margin-top:2px}
 .cn-track.pk{gap:10px;padding:0 16px;scroll-padding:0 16px;scroll-snap-type:x mandatory}
-.cn-track.pk .cn-s{width:min(54%,230px);width:clamp(150px,calc((100dvh - var(--st) - var(--sb) - 553px)*.8),min(54%,230px));border-radius:16px;scroll-snap-align:start;box-shadow:inset 0 0 0 1px var(--line)}
+.cn-track.pk .cn-s{width:min(54%,230px);width:clamp(150px,calc((100dvh - var(--st) - var(--sb) - 584px)*.8),min(54%,230px));border-radius:16px;scroll-snap-align:start;box-shadow:inset 0 0 0 1px var(--line)}
 .dp-w{display:flex;gap:6px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
 .dp-w::-webkit-scrollbar{display:none}
 .wt{position:relative;flex:none;border:0;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 11px 0 8px;border-radius:999px;background:var(--brand-t);color:var(--brand-ink);font:700 13px var(--f)}
@@ -1032,7 +1032,7 @@ const fullText=d=>`${d.caption}\n\n${d.tags.map(t=>'#'+t).join(' ')}`;
 
 /* ───────── card news slides ───────── */
 // 예시 사진(img/)은 Gemini로 만들었다. 못 불러오면 그림으로 바꾼다
-const photo=(id,o,up)=>`<img src="img/${id}.webp" alt=""${o.thumb?' loading="lazy"':''} data-art="${o.art}|${o.pal||0}|${up?1:''}">`;
+const photo=(id,o,up)=>id==='e6'||id==='s3'?sceneArt(o.art,o.pal||0,!!up):`<img src="img/${id}.webp" alt=""${o.thumb?' loading="lazy"':''} data-art="${o.art}|${o.pal||0}|${up?1:''}">`;
 document.addEventListener('error',e=>{const el=e.target;if(el.matches&&el.matches('img[data-art]')){const [a,p,up]=el.dataset.art.split('|');el.outerHTML=sceneArt(a,+p,!!up)}},true);
 // 예시 가게(달빛베이커리)만 사진을 쓴다. 진짜 가게 글에 AI 사진이 상품처럼 올라가면 안 된다
 const isDemo=()=>S.biz.name===TYPES.cafe.ex&&S.biz.product===TYPES.cafe.product;
@@ -1063,7 +1063,7 @@ const obj=q=>q+j(q.slice(0,-1),'을','를').slice(q.length-1); // ‘따옴표�
 const refSlides=r=>[{k:KINDS[r.kind].k,t:r.t,b:''},...r.b.map(cut),cut(r.e)];
 const refOpt=r=>({ref:1,art:r.art,pal:r.pal,store:r.shop,kind:r.kind,pic:(s,i)=>i?'':r.id});
 const refCover=r=>cnSlide(r.tpl,refSlides(r)[0],0,5,{...refOpt(r),thumb:1});
-const mineOpt=d=>({art:d.art,pal:d.pal,tone:d.tone,z:d.z,store:NAME(),kind:d.kind,pic:(s,i)=>shopPic(d.kind,s.t,i,d.W)});
+const mineOpt=d=>({art:d.art,pal:d.pal,tone:d.tone,z:d.z,store:NAME(),kind:d.kind,pic:(s,i)=>!i&&d.cvp||shopPic(d.kind,s.t,i,d.W)});
 const xt=x=>x.toFixed(1)+'배';
 const whyTag=(id,at)=>`<${at==null?'span':`button data-see="${at}"`} class="wt">${I(WHY[id].icon)}${WHY[id].t}</${at==null?'span':'button'}>`;
 
@@ -1099,7 +1099,7 @@ const CAT={
   Text:p=>{const h=p.usageHint||'body';return `<p class="a-t ${esc(h)}">${esc(L(p.text))}</p>`},
   Button:(p,c,id)=>`<button class="btn ${esc(p.style||'')}" data-a="${id}">${p.icon?I(p.icon):''}<span>${esc(L(p.label))}</span></button>`,
   RefPicks:p=>`<div class="rps">${p.ids.map(id=>REF[id]).filter(Boolean).map(r=>`<button class="rp" data-k="${r.tpl}" data-ref="${r.id}" aria-label="${esc(r.t)}, 평소의 ${xt(r.x)}">${refCover(r)}<span class="xb">${xt(r.x)}</span></button>`).join('')}</div>`,
-  DraftPost:(p,c)=>{const tpl=c.m.dm.tpl||p.tpl,n=p.slides.length,o={art:p.art,pal:p.pal,tone:p.tone,z:p.z,store:p.store,kind:p.kind,pic:(s,i)=>shopPic(p.kind,s.t,i,p.W)};return `<div class="dp">${diffHTML(p.diff)}<div class="cn-track pk" data-at="${p.at||0}">${p.slides.map((s,i)=>cnSlide(tpl,s,i,n,o)).join('')}</div><div class="dp-w">${(p.why||[]).map(w=>whyTag(w.id,w.at)).join('')}</div><div class="dp-t"><button class="tbtn" data-ph="pick">${I('camera')}${PH.length?`사진 ${PH.length}장`:'사진'}</button><button class="tbtn" data-tpls>${I('tpl')}양식</button><button class="tbtn" data-edit>${I('pen')}글자</button></div><button class="dp-c" data-cap><b>${esc(p.store)}</b> ${esc(p.caption).replace(/\n/g,'<br>')}<span>${(p.tags||[]).map(t=>'#'+esc(t)).join(' ')}</span></button></div>`}
+  DraftPost:(p,c)=>{const tpl=c.m.dm.tpl||p.tpl,n=p.slides.length,o={art:p.art,pal:p.pal,tone:p.tone,z:p.z,store:p.store,kind:p.kind,pic:(s,i)=>!i&&p.cvp||shopPic(p.kind,s.t,i,p.W)};return `<div class="dp">${diffHTML(p.diff)}<div class="cn-track pk" data-at="${p.at||0}">${p.slides.map((s,i)=>cnSlide(tpl,s,i,n,o)).join('')}</div><div class="dp-w">${(p.why||[]).map(w=>whyTag(w.id,w.at)).join('')}</div><div class="dp-t"><button class="tbtn" data-ph="pick">${I('camera')}${PH.length?`사진 ${PH.length}장`:'사진'}</button><button class="tbtn" data-tpls>${I('tpl')}양식</button><button class="tbtn" data-edit>${I('pen')}글자</button></div><button class="dp-c" data-cap><b>${esc(p.store)}</b> ${esc(p.caption).replace(/\n/g,'<br>')}<span>${(p.tags||[]).map(t=>'#'+esc(t)).join(' ')}</span></button></div>`}
 };
 const renderSurface=m=>node('root',{m,map:cmap(m)});
 
@@ -1141,7 +1141,7 @@ function workCard(steps){
 function pushDraft(d,say,x={}){
   if(S.d){S.hist.push(clone(S.d));if(S.hist.length>8)S.hist.shift()}
   S.chat.filter(m=>m.msgs&&!m.done).forEach(m=>{m.done=true;reSurface(m)});
-  const m=addAgent(say,Col({DraftPost:{store:NAME(),kind:d.kind,W:d.W,tpl:d.tpl,art:d.art,pal:d.pal,tone:d.tone,z:d.z,slides:d.slides,caption:d.caption,tags:d.tags,why:whyAt(d.use,d),at:x.at||0,diff:x.from?{from:x.from,to:x.to}:null}},Row(Btn('인스타에 올리기','upload',{},{icon:'send'}))),{ai:x.ai});
+  const m=addAgent(say,Col({DraftPost:{store:NAME(),kind:d.kind,W:d.W,tpl:d.tpl,art:d.art,pal:d.pal,tone:d.tone,z:d.z,cvp:d.cvp,slides:d.slides,caption:d.caption,tags:d.tags,why:whyAt(d.use,d),at:x.at||0,diff:x.from?{from:x.from,to:x.to}:null}},Row(Btn('인스타에 올리기','upload',{},{icon:'send'}))),{ai:x.ai});
   d.sid=m.sid;d.ai=!!x.ai;S.d=d;if(d.W)S.when={ty:TKEY(),w:d.W};save();renderQuick();prepSoon();return m;
 }
 // o: {kind,use,cover,ref,img,from,me,steps}
@@ -1372,7 +1372,7 @@ async function exportSlides(d){
   box.innerHTML='';return{files,thumb,urls:files.map(f=>URL.createObjectURL(f))};
 }
 let PREP={key:'',p:null},prepT=0;
-const prepKey=d=>JSON.stringify([d.slides,d.tpl,d.tone,d.z,d.art,d.pal,NAME(),PH.length,PH.map(x=>x.length+x.slice(-24))]);
+const prepKey=d=>JSON.stringify([d.slides,d.tpl,d.tone,d.z,d.cvp,d.art,d.pal,NAME(),PH.length,PH.map(x=>x.length+x.slice(-24))]);
 function prep(){const d=S.d;if(!d)return null;const k=prepKey(d);if(PREP.key!==k){PREP.v?.urls.forEach(u=>URL.revokeObjectURL(u));const it=PREP={key:k,v:null};it.p=exportSlides(clone(d)).then(v=>it.v=v).catch(e=>{console.error(e);it.err=1;return null})}return PREP}
 function prepSoon(){clearTimeout(prepT);prepT=setTimeout(()=>{if(S.d){prep();loadIG()}},900)}
 
@@ -1454,7 +1454,7 @@ async function pullNums(id,b){
 }
 
 /* ───────── 내 성과 ───────── */
-// 숫자를 넣기 전에 보여주는 예시 글 (화면에 '예시'로 표시한다)
+// 처음부터 들어 있는 글 다섯 개. 대행사가 올렸던 조용한 글(x1)이 하나 섞여 있다
 function samples(){
   const c=ctx(LX[TKEY()].W),cv=LX[TKEY()].cv,a=artOf(),m=(id,t,kind,why,pal,lk,sv,cm,ago,by)=>({id,t:fill(t,c),kind,why,pal,art:a,tpl:kind?KINDS[kind].tpl:'bold',ex:1,s:{lk,sv,cm},ago,by});
   const pic={x1:'my1',x2:'my3',x3:'my4',x4:'my5',x5:'my8'};
@@ -1548,7 +1548,7 @@ $('#onb').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.i
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)go(t.dataset.t)});
 $('#top').addEventListener('click',e=>{if(e.target.closest('#more'))moreSheet()});
 $('#composer').addEventListener('mousedown',e=>{if(e.target.closest('button')&&document.activeElement===$('#msg-in'))e.preventDefault()});
-$('#composer').addEventListener('submit',e=>{e.preventDefault();const i=$('#msg-in'),t=i.value.trim();if(!t)return;i.value='';Q(()=>userSays(t))});
+$('#composer').addEventListener('submit',e=>{e.preventDefault();const i=$('#msg-in'),t=i.value.trim();if(!t)return;i.value='';i.blur();Q(()=>userSays(t))});
 $('#quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){const q=QS[+b.dataset.q];if(q)Q(()=>userSays(q.t))}});
 $('#sheet').addEventListener('click',e=>{
   const qa=e.target.closest('[data-qa]');if(qa){
@@ -1629,10 +1629,22 @@ function answer(t,ok,msg){
 
 /* ───────── 말로 고치기: 한마디에 여러 부탁이 있어도 다 알아듣는다 ───────── */
 const TONES=[['warm',/따뜻|따듯|노란|노랑|주황|오렌지|포근/,'따뜻하게','따뜻한 색은 더 가깝고 맛있어 보여요.'],['cool',/시원|파란|파랑|하늘색|블루/,'시원하게','파란색은 깨끗해 보여요.'],['pink',/분홍|핑크/,'분홍으로','분홍은 선물이나 디저트 느낌이 나요.'],['dark',/어두|어둡|검정|검은|까만|고급/,'어둡게','어두운 바탕에서는 사진이 더 또렷해요.'],['',/원래\s*색|처음\s*색|기본\s*색/,'처음 색으로','']];
+const COVERS=['my1','my4','my8','my5','my2'],LOOKS=['mag','memo','bold','thread'];
 const WONS='일이삼사오육칠팔구',won=n=>Number(n).toLocaleString('ko-KR')+'원';
 function ruleOne(d0,s){
   const d=clone(d0),L=d.slides.length-1;let m;
   if(!/말고/.test(s)){
+    if((m=s.match(/["“”'‘’]([^"“”'‘’]{2,60})["“”'‘’]/))){ // 따옴표 안의 말을 그대로 넣는다
+      const q=m[1].trim(),w=s.replace(m[0],' '),n=(w.match(/([2-5])\s*(?:장|번)/)||[])[1],i=/첫|제목|표지|1\s*장/.test(w)?0:n?Math.min(n-1,L):L,k=!i||/제목/.test(w)?'t':'b',from=d.slides[i][k];
+      d.slides[i][k]=q;if(!i)d.caption=captionOf(d);return{d,say:`${!i?'첫 줄':i===L?'마지막 장':i+1+'장'}에 그대로 넣었어요.`,at:i,from,to:q};
+    }
+    if(/사진/.test(s)&&/바꿔|바꾸|다른|교체/.test(s)){
+      if(!isDemo())return{none:'카드 아래 ‘사진’을 누르면 내 사진으로 바꿀 수 있어요.'};
+      const a=d.cvp||shopPic(d.kind,d.slides[0].t,0,d.W);d.cvp=COVERS[(COVERS.indexOf(a)+1)%COVERS.length];return{d,say:'첫 장 사진을 바꿨어요.',tip:'첫 장 사진은 멀리서 봐도 뭔지 알아야 해요.',at:0};
+    }
+    if(/사진/.test(s)&&/크게|키워|꽉/.test(s)){if(d.tpl==='mag')return{none:'사진은 벌써 첫 장을 꽉 채우고 있어요.'};d.tpl='mag';return{d,say:'사진이 꽉 차는 양식으로 바꿨어요.',at:0}}
+    if(/양식|디자인|스타일|레이아웃/.test(s)&&/바꿔|바꾸|다른/.test(s)&&!/메모|매거진|잡지|대화|카톡|번호|리스트|글씨|캡처/.test(s)){d.tpl=LOOKS[(LOOKS.indexOf(d.tpl)+1)%LOOKS.length];return{d,say:`‘${TPLS.find(x=>x.value===d.tpl).label}’ 양식으로 바꿨어요.`,tip:'글이 같아도 느낌이 달라져요.',at:0}}
+    if(/^(고마|감사|좋아요?$|좋네|좋다|완벽|최고|예쁘|예뻐|이쁘|마음에|맘에)/.test(s))return{none:'다행이에요. 이대로 올려도 되고, 더 고쳐도 돼요.',chips:['글씨 더 크게','첫 줄 바꿔줘']};
     if(/(제목|첫\s*줄|표지).*(짧|줄여|간결|간단)/.test(s)||/(짧은|짧게).*(제목|첫\s*줄)/.test(s)){
       const t=d.slides[0].t,P=PROD(),x=t.includes(P)?t.slice(0,t.indexOf(P)+P.length):t.split(/,\s*/)[0];
       if(x===t||x.length<3)return{none:'첫 줄은 이미 짧아요. 더 줄이면 무슨 글인지 안 보여요.'};
@@ -1652,9 +1664,9 @@ function ruleOne(d0,s){
   if(r&&r.d&&/원/.test(r.d.price||'')&&r.d.price!==d0.price)r.tip='가격이 보이면 물어보려다 마는 손님이 줄어요.';
   return r;
 }
-const sameD=(a,b)=>JSON.stringify([a.slides,a.caption,a.tpl,a.tone||'',a.z||1])===JSON.stringify([b.slides,b.caption,b.tpl,b.tone||'',b.z||1]);
+const sameD=(a,b)=>JSON.stringify([a.slides,a.caption,a.tpl,a.tone||'',a.z||1,a.cvp||''])===JSON.stringify([b.slides,b.caption,b.tpl,b.tone||'',b.z||1,b.cvp||'']);
 function smartEdit(d0,text){
-  const parts=/말고/.test(text)?[]:text.split(/\s*(?:,(?!\d)|그리고|(?<=[가-힣])하고\s)\s*/).map(x=>x.trim()).filter(x=>x.length>1);
+  const parts=text.split(/\s*(?:,(?!\d)|그리고|(?<=[가-힣])하고\s|(?<=(?:넣|빼|바꾸|줄이|키우|고치|지우|없애|쓰)고)\s)\s*/).map(x=>x.trim()).filter(x=>x.length>1);
   if(parts.length>1){
     let d=d0,ok=[];for(const p of parts){const r=ruleOne(d,p);if(r&&r.d&&!sameD(r.d,d)){ok.push(r);d=r.d}}
     if(ok.length>1){const f=ok.find(x=>x.from)||ok[0];return{d,say:`${['','','두','세','네','다섯'][ok.length]||ok.length} 가지 다 고쳤어요. ${ok[0].tip||''}`.trim(),at:f.at,from:f.from,to:f.to}}
@@ -1828,7 +1840,7 @@ const BD=(()=>{
 
   /* ───── 처음부터 만들기 ───── */
   async function build({mk,ref,from,use,ask}){
-    let d=mk(),n=d.slides.length;enter(`${PROD()} 카드뉴스`,'AI 4명이 같이 만들어요');beat('build');
+    let d=mk(),n=d.slides.length;enter(`${PROD()} 카드뉴스`,'AI 4명이 같이 만들어요');beat(from?'fixed':'build');
     fr=d.slides.map((s,i)=>frame(i,slide(d,i),LB(i,n),1));
     const old=from?cnSlide('bold',{k:'공지',t:from.t,b:''},0,5,{ref:1,store:NAME(),kind:'scene',art:from.art,pal:0,pic:()=>from.pic||''}):ref?refCover(ref):'';
     let src=old?frame(5,old,from?'조용했던 글':'방금 본 글'):null;
@@ -1880,7 +1892,7 @@ const BD=(()=>{
       }
       /* ④ 여럿이 한꺼번에 */
       const first=full?1:0,mid=[];for(let i=first;i<n-1;i++)mid.push(i);const done=fr.map(()=>defer()),note=defer(),grid=()=>shot(0,3,8);
-      check=check||join('check',FW*2+GX+90,-60);grid();
+      check=check||join('check',FW*2+GX+90,-60);grid();if(full)beat('team');
       say('copy',full?'과정을 나눠 쓰는 중':'첫 줄부터 쓰는 중',full?`${WHY[K.find(k=>WHY[k].g==='볼거리')||'making'].d}`:WHY[K[0]]?WHY[K[0]].d:'한 장씩 채우고 있어요.','',full?.58:.4);if(full){const g=K.find(k=>WHY[k].g==='볼거리');if(g)learn(g)}
       const pj=mid.slice(),brush=async c=>{for(;;){const i=pj.shift();if(i==null)return;peel(i);await reveal(c,i,i%2?.4:.62,.5);done[i].ok();await drop(c,i,[i%2?80:-80,50])}};
       const paint=!full?Promise.all([brush(design),wait(500).then(()=>brush(plan))]):(async()=>{for(const i of mid){peel(i);await reveal(design,i,i%2?.4:.62,.5);done[i].ok();await drop(design,i,[i%2?80:-80,50])}
@@ -1904,7 +1916,7 @@ const BD=(()=>{
       say('check','마지막으로 훑어보는 중','거의 다 됐어요','첫 줄, 순서, 맞춤법을 하나씩 확인해요.',.94);
       mv(plan,fx(L)-14,fy(L)+FH*.5,900);mv(copy,fx(5)+FW-30,fy(5)+FH-60,900);mv(design,fx(3)+FW-24,fy(3)+FH-40,900);
       for(let i=0;i<n;i++){await mv(check,fx(i)+FW*.72,fy(i)+FH*.66,full?330:240);pick(check,fr[i],'확인');SFX.pop();await wait(full?170:110)}drop0(check);
-      Object.values(C).forEach(c=>c.id!=='me'&&talk(c));talk(check,'다 됐어요!');$('.bd-top small span',bd).textContent='다 됐어요';confettiAt();beat(from?'fixed':'made');
+      Object.values(C).forEach(c=>c.id!=='me'&&talk(c));talk(check,'다 됐어요!');$('.bd-top small span',bd).textContent='다 됐어요';confettiAt();if(!from)beat('made');
       if(full){now1('');panel.innerHTML=`<div class="bp-t"><h4>${n}장이 다 됐어요</h4><p>사장님 대답 하나로 우리 가게 글이 됐어요.</p></div><button type="button" class="btn wide" data-bd="done">완성된 글 보기</button>`;refit();await new Promise(ok=>$('[data-bd=done]',panel).onclick=()=>{SFX.pop();ok()})}
       else{say('check','확인을 마쳤어요',`${n}장이 다 됐어요`,'',1);await wait(1500)}
     }
@@ -1917,15 +1929,15 @@ const BD=(()=>{
     fr=a.slides.map((s,i)=>frame(i,slide(a,i),LB(i,n0)));fr[5]=frame(5,capHTML(a),'인스타 글');
     const map=b.slides.map((s,j)=>j===n1-1?n0-1:j),gone=a.slides.map((s,i)=>i).filter(i=>!map.includes(i));
     const tx=[];map.forEach((i,j)=>{const s=a.slides[i],q=b.slides[j];if(s.t!==q.t)tx.push([i,'t',q.t]);if((s.b||'')!==(q.b||''))tx.push([i,'b',q.b||''])});
-    const look1=a.tpl!==b.tpl||(a.tone||'')!==(b.tone||''),size=(a.z||1)!==(b.z||1),cap=a.caption!==b.caption,spots=[...new Set(tx.map(t=>t[0]))];
-    const jobs=[];if(tx.length)jobs.push(['copy',tx.every(t=>t[1]==='b'&&!t[2])?'설명을 덜어내는 중':spots.length===1&&!spots[0]?'첫 줄을 고치는 중':'글자를 고치는 중']);if(gone.length)jobs.push(['plan',`${n1}장으로 줄이는 중`]);if(look1)jobs.push(['design',a.tpl!==b.tpl?'양식을 바꾸는 중':'색을 다시 입히는 중']);if(size)jobs.push(['design','글자 크기를 맞추는 중']);if(cap)jobs.push([tx.length||gone.length?'plan':'copy','인스타 글도 맞추는 중']);
+    const look1=a.tpl!==b.tpl||(a.tone||'')!==(b.tone||''),size=(a.z||1)!==(b.z||1),pho=(a.cvp||'')!==(b.cvp||''),cap=a.caption!==b.caption,spots=[...new Set(tx.map(t=>t[0]))];
+    const jobs=[];if(tx.length)jobs.push(['copy',tx.every(t=>t[1]==='b'&&!t[2])?'설명을 덜어내는 중':spots.length===1&&!spots[0]?'첫 줄을 고치는 중':'글자를 고치는 중']);if(gone.length)jobs.push(['plan',`${n1}장으로 줄이는 중`]);if(look1)jobs.push(['design',a.tpl!==b.tpl?'양식을 바꾸는 중':'색을 다시 입히는 중']);if(size)jobs.push(['design','글자 크기를 맞추는 중']);if(pho)jobs.push(['design','사진을 바꾸는 중']);if(cap)jobs.push([tx.length||gone.length?'plan':'copy','인스타 글도 맞추는 중']);
     panel.innerHTML=`<div style="text-align:right"><span class="bp-c">${esc(text)}</span></div><div class="bp-l">${jobs.map(([w,t],i)=>`<div data-j="${i}" style="--c:${AG[w].c}"><i>${I(AG[w].i)}</i>${AG[w].n}가 ${t}<em>${I('check')}</em></div>`).join('')}</div>`;
     const fin=re=>jobs.forEach(([,t],i)=>re.test(t)&&$(`[data-j="${i}"]`,panel)?.classList.add('ok'));
-    const only=!look1&&!size&&!gone.length;if(only&&!tx.length)shot(4,5,10);else if(only&&spots.length===1)spots[0]===n0-1&&n0===5?shot(4,5,10):shot(spots[0],spots[0],26);else wide();cutTo();
+    const only=!look1&&!size&&!gone.length&&!pho;if(pho&&!look1&&!size&&!gone.length&&spots.every(i=>!i))shot(0,0,26);else if(only&&!tx.length)shot(4,5,10);else if(only&&spots.length===1)spots[0]===n0-1&&n0===5?shot(4,5,10):shot(spots[0],spots[0],26);else wide();cutTo();
     return play(async()=>{
       await wait(420);const E=(x,y)=>toW(...[x*B.width,y*B.height]);
       const copy=join('copy',...E(-.1,.4)),design=join('design',...E(1.1,.5)),plan=join('plan',...E(-.1,.75)),check=join('check',...E(1.1,.25));now1(...jobs.map(j=>j[0]));
-      const mine=i=>fr[i],busy=fr.map(()=>0);tx.forEach(t=>busy[t[0]]++);const idle=(async()=>{const s=spots[0]??(only?5:0),f=fr[s];mv(check,f.offsetLeft+FW*.9,f.offsetTop+FH*.93,900);if(!look1&&!size)mv(design,f.offsetLeft+FW*.94,f.offsetTop+FH*.34,1000)})();
+      const mine=i=>fr[i],busy=fr.map(()=>0);tx.forEach(t=>busy[t[0]]++);const idle=(async()=>{const s=spots[0]??(only?5:0),f=fr[s];mv(check,f.offsetLeft+FW*.9,f.offsetTop+FH*.93,900);if(!look1&&!size&&!pho)mv(design,f.offsetLeft+FW*.94,f.offsetTop+FH*.34,1000)})();
       const crew=tx.length>2?[copy,plan,check]:tx.length>1&&!gone.length?[copy,plan]:[copy];
       await Promise.all([
         ...crew.map(async(c,x)=>{for(const [i,k,t] of tx.filter((_,m)=>m%crew.length===x)){
@@ -1936,6 +1948,7 @@ const BD=(()=>{
         (async()=>{if(!gone.length)return;for(const i of gone){await to(plan,fr[i],.9,.2);pick(plan,fr[i],LB(i,n0));await wait(260);const f=fr[i],p0=[plan.x,plan.y];f.lb.el.style.opacity=0;plan.busy=1;await tween(520,p=>{f.style.transform=`translate(${160*p}px,${60*p}px) rotate(${10*p}deg)`;f.style.opacity=1-p;plan.x=p0[0]+160*p;plan.y=p0[1]+60*p});plan.busy=0;f.style.visibility='hidden';drop0(plan)}
           await Promise.all(map.map((i,j)=>{if(i===j)return;const f=fr[i],x0=fx(i),y0=fy(i);return tween(600,p=>{f.style.left=f.lb.x=x0+(fx(j)-x0)*p,f.style.left=f.lb.x+'px';f.lb.y=y0+(fy(j)-y0)*p;f.style.top=f.lb.y+'px'}).then(()=>relabel(f,LB(j,n1)))}));fin(/줄이는/)})(),
         (async()=>{
+          if(pho){while(busy[0])await wait(60);const e=pE(0)||fr[0];await to(design,e,.62,.42);pick(design,e,'사진');talk(design,'이 사진은 어때요?',1500);await wait(620);drop0(design);await swap(0,slide(b,0),.62,.42);await wait(260);fin(/사진/)}
           if(size){const i=0,s=cs(i),z0=a.z||1,z1=b.z||1;while(busy[i])await wait(60);await to(design,tE(i),1,1);pick(design,tE(i),'글자 크기');design.busy=1;design.glue=()=>at(tE(i),1,1);await tween(760,p=>map.forEach(m=>cs(m).style.setProperty('--z',z0+(z1-z0)*p)));design.glue=null;design.busy=0;drop0(design);fin(/크기/)}
           if(look1){await mv(design,FW+GX/2,fy(2)-GY/2,700);if(a.tpl===b.tpl)await palette(design,b.tone||'');else{talk(design,'이 양식 어때요?',1400);await wait(500)}
             await Promise.all(map.map(async(i,j)=>{await wait(j*190);while(busy[i])await wait(60);await swap(i,slide(b,j),i%2?.1:.9,.5)}));fin(/색을|양식/)}

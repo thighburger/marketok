@@ -293,6 +293,7 @@ const BEATS=[
   {id:'build',mood:'look',say:'우와, 여럿이\n한꺼번에 만드네요.'},
   {id:'ask',mood:'ask',say:'그건 제가\n제일 잘 알죠!'},
   {id:'together',mood:'aha',say:'어, 제 대답이\n첫 줄이 됐어요!'},
+  {id:'team',mood:'look',say:'혼자 했으면\n하루는 걸렸겠어요.'},
   {id:'made',mood:'aha',say:'와, 진짜\n우리 가게 글이네요!'},
   {id:'edit',mood:'ask',say:'고치고 싶은 건\n말로 하면 되죠?'},
   {id:'editing',mood:'look',say:'말만 했는데\n알아서들 고치네요.'},
@@ -306,7 +307,7 @@ const BEATS=[
   {id:'fixed',mood:'look',say:'빠진 걸 넣어서\n제가 살려 볼게요.'},
   {id:'end',mood:'cheer',say:'맡길 땐 몰랐는데\n같이 해 보니까\n알겠어요.'}];
 // [이름, 눌렀을 때 갈 대사, 같은 단계인 대사…]
-const FLOW=[['탐색','feed','start'],['배우기','learned','learn','wrong'],['만들기','build','ask','together','made','edit','editing','edited'],['올리기','ready','posted'],['성과','result','num','quiet','found','fixed','end']];
+const FLOW=[['탐색','feed','start'],['배우기','learned','learn','wrong'],['만들기','build','ask','together','team','made','edit','editing','edited'],['올리기','ready','posted'],['성과','result','num','quiet','found','fixed','end']];
 let beat=-1;
 $('#flow').innerHTML=FLOW.map(f=>`<li><button type="button" data-b="${f[1]}">${f[0]}</button></li>`).join('');
 function setBeat(i){
