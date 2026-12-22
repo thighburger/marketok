@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>마케톡 시연</title>
+<title>마케톡</title>
 <meta name="theme-color" content="#C6E8DE">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -101,7 +101,7 @@ background:#0B0B0C;box-shadow:inset 0 0 0 1.5px #2b2a29,inset 0 0 0 4px #A9A39A,
 .screen iframe{position:absolute;inset:0;width:402px;height:874px;border:0;background:#FAF7F4;transition:transform .5s cubic-bezier(.2,.9,.3,1),filter .4s}
 .locked .screen iframe{transform:scale(.9);filter:blur(6px)}
 .bar{position:absolute;inset:0 0 auto;height:59px;z-index:30;pointer-events:none;color:#000;transition:color .3s}
-.locked .bar{color:#fff}
+.locked .bar,.light .bar,.mid .bar{color:#fff}
 .bar b{position:absolute;left:52px;top:20px;font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.02em;transition:opacity .2s}
 .locked .bar b{opacity:0}
 .bar svg{position:absolute;right:31px;top:23px;height:14px;width:79px}
@@ -109,7 +109,7 @@ background:#0B0B0C;box-shadow:inset 0 0 0 1.5px #2b2a29,inset 0 0 0 4px #A9A39A,
 .isle::after{content:"";position:absolute;right:11px;top:12px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#27324f,#0a0d16 70%)}
 .homebar{position:absolute;left:50%;bottom:0;width:180px;height:22px;margin-left:-90px;z-index:32}
 .homebar::after{content:"";position:absolute;left:20px;right:20px;bottom:8px;height:5px;border-radius:3px;background:#000;transition:background-color .3s}
-.locked .homebar::after{background:#fff}
+.locked .homebar::after,.light .homebar::after{background:#fff}
 
 /* 잠금 화면 */
 #lock{position:absolute;inset:0;z-index:20;width:100%;color:#fff;text-align:center;display:block;background:radial-gradient(90% 46% at 82% 16%,#FFE3A6 0,rgba(255,227,166,0) 70%),linear-gradient(178deg,#5FA9B8 0,#8CC4BE 34%,#F3B889 72%,#E98256 100%);transition:transform .55s cubic-bezier(.5,0,.2,1),visibility 0s .55s;transform:translateY(-102%);visibility:hidden;pointer-events:none}
@@ -139,32 +139,6 @@ background:#0B0B0C;box-shadow:inset 0 0 0 1.5px #2b2a29,inset 0 0 0 4px #A9A39A,
 #touch::after{box-shadow:0 0 0 3px rgba(255,107,44,.75);opacity:0}
 #touch.tap::after{animation:tap .5s ease-out}
 @keyframes tap{0%{opacity:1;transform:scale(.7)}100%{opacity:0;transform:scale(1.7)}}
-
-/* 시연용 공유 화면 */
-#share{position:absolute;inset:0;z-index:25;background:rgba(0,0,0,.28);display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
-#share.on{opacity:1;visibility:visible;transition:opacity .25s}
-.sh{width:100%;padding:18px 16px 40px;border-radius:34px 34px 0 0;background:#F4F3F1;color:#111;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.9,.3,1)}
-#share.on .sh{transform:none}
-.sh-top{display:flex;align-items:center;gap:12px;padding:0 4px 16px;border-bottom:1px solid rgba(0,0,0,.09)}
-.sh-top .th{flex:none;width:52px;height:65px;border-radius:9px;background:#E4DFD8 center/cover}
-.sh-top b{display:block;font-size:16px;font-weight:600}
-.sh-top small{font-size:13.5px;color:#6b6762}
-.sh-x{margin-left:auto;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.08);display:grid;place-items:center}
-.sh-x svg{width:14px;height:14px;stroke:#444;stroke-width:2.6;stroke-linecap:round}
-.apps{display:flex;gap:18px;padding:18px 4px 4px}
-.apps button,.apps span{width:66px;text-align:center;font-size:12.5px;line-height:1.3}
-.apps em{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 6px;border-radius:15px;font-style:normal}
-.apps svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
-.apps span{opacity:.42}
-.post{display:none}
-.sh.p2 .p1{display:none}.sh.p2 .post{display:block}
-.post h2{margin:0 0 14px;text-align:center;font-size:17px;font-weight:600}
-.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
-.strip div{flex:none;width:168px;height:210px;border-radius:12px;background:#E4DFD8 center/cover}
-.cap{margin:14px 0 16px;max-height:112px;overflow:auto;font-size:14.5px;line-height:1.5;white-space:pre-line;user-select:text}
-.up{width:100%;height:52px;border-radius:16px;background:#3478F6;color:#fff;font-size:17px;font-weight:600;text-align:center}
-.up[disabled]{opacity:.7}
-.note{margin:10px 0 0;text-align:center;font-size:12.5px;color:#6b6762}
 
 /* 좁은 화면(휴대폰)에서는 폰 속 폰 대신 앱으로 보낸다 */
 .open{display:none}
@@ -270,12 +244,12 @@ background:#0B0B0C;box-shadow:inset 0 0 0 1.5px #2b2a29,inset 0 0 0 4px #A9A39A,
     <button type="button" id="reset" title="처음부터 (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M7 2v4h4"/></svg>처음부터</button>
     <button type="button" id="full" class="ic" title="전체 화면 (F)" aria-label="전체 화면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
-  <ol class="flow" id="flow" aria-label="시연 흐름"></ol>
+  <ol class="flow" id="flow" aria-label="지금 단계"></ol>
 
   <div id="phone" class="locked">
     <i></i><i></i><i></i><i></i>
     <div class="screen">
-      <iframe id="app" title="마케톡 앱" allow="clipboard-write"></iframe>
+      <iframe id="app" title="마케톡 앱" allow="fullscreen"></iframe>
       <div id="lock">
         <div class="date"></div><div class="time"></div>
         <div class="nts">
@@ -284,14 +258,13 @@ background:#0B0B0C;box-shadow:inset 0 0 0 1.5px #2b2a29,inset 0 0 0 4px #A9A39A,
         </div>
         <div class="foot" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M8 3h8v3l-2 4v11h-4V10L8 6ZM8 6h8M12 13v2"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M4 8h3.500l1.500-3h6l1.500 3H20v11H4Z"/><circle cx="12" cy="13" r="3.600"/></svg></span></div>
       </div>
-      <div id="share" role="dialog" aria-label="시연용 공유 화면"><div class="sh"></div></div>
       <div class="bar" aria-hidden="true"><b></b><svg viewBox="0 0 79 14" fill="currentColor"><rect x="0" y="8.500" width="3.300" height="5" rx="1"/><rect x="5" y="6" width="3.300" height="7.500" rx="1"/><rect x="10" y="3.300" width="3.300" height="10.200" rx="1"/><rect x="15" y=".6" width="3.300" height="12.900" rx="1"/><path d="M33.200 3.300c2.400 0 4.600.9 6.200 2.500l1.200-1.200A10.600 10.600 0 0 0 33.200 1.600c-2.900 0-5.500 1.100-7.400 3L27 5.800a8.900 8.900 0 0 1 6.200-2.500Zm0 3.900c1.300 0 2.500.5 3.400 1.300l1.200-1.200a6.700 6.700 0 0 0-9.200 0l1.200 1.200c.9-.8 2.100-1.300 3.400-1.300Zm0 3.700c-.7 0-1.300.3-1.700.7l1.700 1.800 1.700-1.800c-.4-.4-1-.7-1.700-.7Z"/><rect x="48.500" y=".9" width="25" height="12.300" rx="3.900" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="50.300" y="2.700" width="21.400" height="8.700" rx="2.300"/><path d="M75 5v4.200c.9-.3 1.400-1.100 1.400-2.100S75.900 5.300 75 5Z" opacity=".5"/></svg></div>
       <div class="isle"></div>
       <div id="touch" aria-hidden="true"></div>
       <button type="button" class="homebar" id="homebar" title="잠금 화면으로" aria-label="잠금 화면으로"></button>
     </div>
   </div>
-  <a class="open" href="/">마케톡 열기</a>
+  <a class="open" href="/demo/app.html">마케톡 열기</a>
 </main>
 
 <script>
@@ -299,20 +272,21 @@ const $=s=>document.querySelector(s);
 /* ───────── 이야기: 앱 화면(stepOf)마다 사장님 대사 하나 ───────── */
 const BEATS=[
   {id:'problem',mood:'worry',say:'대행사에 맡겼는데\n왜 안 됐는지\n모르겠어요.'},
-  {id:'start',mood:'look',say:'마케팅은 모르는데\n저도 할 수 있을까요?'},
-  {id:'explore',mood:'look',say:'다른 빵집에선\n이런 글이 터졌네요?'},
-  {id:'why',mood:'aha',say:'아, 이래서\n반응이 좋았구나!'},
-  {id:'writing',mood:'ask',say:'우리 소금빵으로\n바꿔 주세요!'},
-  {id:'make',mood:'aha',say:'와, 진짜\n우리 가게 글이네요!'},
-  {id:'edit',mood:'look',say:'우리 가게 일은\n제가 제일 잘 알죠.'},
-  {id:'ready',mood:'aha',say:'사진이랑 글까지\n다 준비됐네요?'},
-  {id:'upload',mood:'cheer',say:'올렸다!\n제가 직접 했어요.'},
-  {id:'num',mood:'look',say:'며칠 지나서\n반응을 적어 봤어요.'},
-  {id:'result',mood:'look',say:'다음에 뭘 올릴지\n여기 다 나오네요.'},
-  {id:'quiet',mood:'aha',say:'대행사 글은\n이래서 조용했구나.'},
+  {id:'feed',mood:'look',say:'다른 빵집에선\n이런 글이 터졌네요?'},
+  {id:'learn',mood:'look',say:'음, 나라면\n어디서 멈출까?'},
+  {id:'learned',mood:'aha',say:'아, 장면이 보이니까\n멈추는 거구나!'},
+  {id:'build',mood:'look',say:'우와, 여럿이\n한꺼번에 만드네요.'},
+  {id:'ask',mood:'ask',say:'그건 제가\n제일 잘 알죠!'},
+  {id:'together',mood:'aha',say:'어, 제 대답이\n첫 줄이 됐어요!'},
+  {id:'edit',mood:'ask',say:'고치고 싶은 건\n말로 하면 되죠?'},
+  {id:'edited',mood:'aha',say:'말만 했는데\n바로 고쳐졌어요!'},
+  {id:'ready',mood:'look',say:'이제 인스타에\n올려 볼게요.'},
+  {id:'posted',mood:'cheer',say:'올렸다!\n제가 직접 했어요.'},
+  {id:'result',mood:'aha',say:'저장이 이렇게나\n많이 됐어요?'},
+  {id:'quiet',mood:'look',say:'그럼 대행사 글은\n왜 조용했을까요?'},
   {id:'end',mood:'cheer',say:'맡길 땐 몰랐는데\n같이 해 보니까\n알겠어요.'}];
 // [이름, 눌렀을 때 갈 대사, 같은 단계인 대사…]
-const FLOW=[['탐색','explore','why'],['만들기','make','writing','edit'],['올리기','upload','ready'],['성과 보기','result','num','quiet','end']];
+const FLOW=[['탐색','feed'],['배우기','learned','learn'],['만들기','build','ask','together','edit','edited'],['올리기','ready','posted'],['성과','result','quiet','end']];
 let beat=-1;
 $('#flow').innerHTML=FLOW.map(f=>`<li><button type="button" data-b="${f[1]}">${f[0]}</button></li>`).join('');
 function setBeat(i){
@@ -323,46 +297,25 @@ function setBeat(i){
 }
 const toBeat=id=>{const i=BEATS.findIndex(b=>b.id===id);if(i>=0)setBeat(i)};
 $('#flow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)toBeat(b.dataset.b)});
-let lastStep='start';
-/* 앱의 지금 화면을 읽어 어느 대사인지 고른다 */
-function stepOf(d){
-  const shown=q=>{const e=d.querySelector(q);return !!e&&!e.hidden};
-  if(shown('#onb'))return 'start';
-  if(shown('#ref'))return 'why';
-  const t=d.querySelector('#main')?.dataset.tab;
-  if(t==='find')return 'explore';
-  const on=q=>shown('#sheet')&&d.querySelector('#sheet '+q);
-  if(t==='mine')return on('#num')?'num':/대행사/.test(on('.ps .dt')?.textContent)?'quiet':'result';
-  if(t!=='make')return '';
-  if(on('.upl'))return 'ready';
-  if(on('[data-up=done]'))return 'upload';
-  // 만들기: 마지막 부탁이 무엇이고, 그 뒤에 글이 나왔는지 본다
-  const items=[...d.querySelectorAll('#feed>*')],draft=x=>!!x.querySelector('.cn-track'),a=items.findLastIndex(x=>x.querySelector('.me'));
-  if(a<0)return '';
-  const say=items[a].querySelector('.me').textContent,done=items.slice(a+1).some(draft);
-  if(/이 글 살려/.test(say))return done?'end':'quiet';
-  if(items[a].querySelector('.me-r')||/이런 느낌|하나 더 만들|새\s*글|다른 글|(글|게시물|포스트|카드뉴스).*(만들|써)/.test(say))return done?'make':'writing';
-  return !/추천|아이디어|뭐\s*올리/.test(say)&&items.slice(0,a).some(draft)?'edit':'';
-}
+let lastStep='feed';
+/* 앱이 body에 적어 두는 지금 단계(data-beat)와 상태바 색(data-bar)을 따라간다 */
 function follow(d){
-  let t=0,seen='start';
-  const sync=()=>{t=0;const s=stepOf(d);if(s&&s!==seen){seen=lastStep=s;if(!locked())toBeat(s)}};
-  new d.defaultView.MutationObserver(()=>{t=t||setTimeout(sync,80)}).observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','data-tab']});
-  sync();
+  const sync=()=>{const b=d.body.dataset.beat;const v=d.body.dataset.bar;phone.classList.toggle('light',v==='light');phone.classList.toggle('mid',v==='mid');if(b&&b!==lastStep){lastStep=b;if(!locked())toBeat(b)}};
+  new d.defaultView.MutationObserver(sync).observe(d.body,{attributes:true,attributeFilter:['data-beat','data-bar']});sync();
 }
 
 /* ───────── 아이폰 ───────── */
 const app=$('#app'),phone=$('#phone'),locked=()=>phone.classList.contains('locked');
-function lock(on){phone.classList.toggle('locked',on);if(on){closeShare();setBeat(0)}else{toBeat(lastStep)}}
+function lock(on){phone.classList.toggle('locked',on);if(on){setBeat(0)}else{toBeat(lastStep)}}
 $('#lock').addEventListener('click',()=>lock(false));
 $('#homebar').addEventListener('click',()=>lock(!locked()));
 function tick(){const d=new Date(),t=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;$('.bar b').textContent=t;$('#lock .time').textContent=t;$('#lock .date').textContent=d.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})}
 tick();setInterval(tick,5000);
 
+const LIVE=new URLSearchParams(location.search).has('live'); // 붙이면 실제 인스타 계정에 올린다
 function reset(){
-  closeShare();lastStep='start';lock(true);
-  try{Object.keys(localStorage).filter(k=>k.startsWith('marketok')).forEach(k=>localStorage.removeItem(k))}catch(e){}
-  app.contentWindow.location.replace('/?demo&t='+Date.now());
+  lastStep='feed';lock(true);
+  app.contentWindow.location.replace('/demo/app.html?'+(LIVE?'live&':'')+'t='+Date.now());
 }
 $('#reset').addEventListener('click',()=>{reset();$('#reset').blur()});
 $('#full').addEventListener('click',full);
@@ -399,8 +352,8 @@ function swipe(w){
     const el=s.el,p=s.x?'scrollLeft':'scrollTop',max=s.x?el.scrollWidth-el.clientWidth:el.scrollHeight-el.clientHeight,from=el[p];
     if(w.performance.now()-s.t>90)s.v=0;
     let to=from-s.v*(s.snap?140:320);
-    if(s.snap){const c=w.getComputedStyle(el),pad=parseFloat(c.scrollPaddingLeft)||0,b=el.getBoundingClientRect(),
-      at=[...el.children].map(k=>{const r=k.getBoundingClientRect(),l=from+r.left-b.left;return w.getComputedStyle(k).scrollSnapAlign.includes('center')?l-(b.width-r.width)/2:l-pad}).map(v=>Math.max(0,Math.min(max,v))),
+    if(s.snap){const c=w.getComputedStyle(el),pad=s.x&&parseFloat(c.scrollPaddingLeft)||0,b=el.getBoundingClientRect(),
+      at=[...el.children].map(k=>{const r=k.getBoundingClientRect(),l=from+(s.x?r.left-b.left:r.top-b.top);return w.getComputedStyle(k).scrollSnapAlign.includes('center')?l-(b.width-r.width)/2:l-pad}).map(v=>Math.max(0,Math.min(max,v))),
       near=v=>at.reduce((m,a,i)=>Math.abs(a-v)<Math.abs(at[m]-v)?i:m,0),one=near(s.p0);
       if(at.length)to=at[Math.max(one-1,Math.min(one+1,near(to)))]}
     to=Math.max(0,Math.min(max,to));
@@ -412,7 +365,7 @@ function swipe(w){
     if(!g)return;if(!(e.buttons&1))return drop();
     const z=d===document?402/glass.getBoundingClientRect().width:1,dx=(e.clientX-g.cx)*z,dy=(e.clientY-g.cy)*z;
     if(!g.el){if(Math.hypot(dx,dy)<7)return;g.x=Math.abs(dx)>Math.abs(dy);g.el=area(g.n,g.x);if(!g.el)return void(g=null);
-      g.snap=g.x&&w.getComputedStyle(g.el).scrollSnapType!=='none';g.el.style.scrollSnapType='none';g.p0=g.x?g.el.scrollLeft:g.el.scrollTop;g.last=g.x?dx:dy;g.t=w.performance.now()}
+      g.snap=w.getComputedStyle(g.el).scrollSnapType!=='none';g.el.style.scrollSnapType='none';g.p0=g.x?g.el.scrollLeft:g.el.scrollTop;g.last=g.x?dx:dy;g.t=w.performance.now()}
     const m=g.x?dx:dy,now=w.performance.now();g.el[g.x?'scrollLeft':'scrollTop']=g.p0-m;
     if(now>g.t){g.v=g.v*.6+(m-g.last)/(now-g.t)*.4;g.last=m;g.t=now}
   },true);
@@ -421,43 +374,13 @@ function swipe(w){
 }
 swipe(window);
 
-/* 앱이 뜰 때마다: 상태바 여백, 공유 화면, 단축키를 끼워 넣는다 (같은 주소라서 가능) */
-let copied='';
+/* 앱이 뜰 때마다: 상태바 여백, 손가락, 단축키를 끼워 넣는다 (같은 주소라서 가능) */
 app.addEventListener('load',()=>{
   const w=app.contentWindow,d=app.contentDocument;if(!d||w.location.href==='about:blank')return;
-  const st=d.createElement('style');st.textContent=':root{--st:59px!important;--sb:34px!important}*{scrollbar-width:none}::-webkit-scrollbar{display:none}[data-ob=install],#inst{display:none!important}*{cursor:none!important}body{-webkit-user-select:none;user-select:none}img{-webkit-user-drag:none}';d.head.appendChild(st);
-  const put=(o,k,v)=>{try{Object.defineProperty(o,k,{value:v,configurable:true})}catch(e){}};
-  put(w.navigator,'canShare',()=>true);put(w.navigator,'share',openShare);
-  const mm=w.matchMedia.bind(w);put(w,'matchMedia',q=>/pointer:\s*coarse/.test(q)?{matches:true,media:q,addEventListener(){},removeEventListener(){}}:mm(q)); // 데스크톱에서도 휴대폰처럼 공유한다
+  const st=d.createElement('style');st.textContent=':root{--st:59px!important;--sb:34px!important}*{scrollbar-width:none}::-webkit-scrollbar{display:none}*{cursor:none!important}body{-webkit-user-select:none;user-select:none}img{-webkit-user-drag:none}';d.head.appendChild(st);
   follow(d);
-  const c=w.navigator.clipboard;if(c&&c.writeText){const old=c.writeText.bind(c);put(c,'writeText',t=>{copied=String(t);return old(t).catch(()=>{})})}
   w.addEventListener('keydown',keys);
   finger(w,(x,y)=>[x,y]);swipe(w);
-});
-
-/* ───────── 시연용 공유 화면 ───────── */
-let pend=null,urls=[];
-const X='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12"/></svg>';
-function openShare(data={}){
-  closeShare();
-  urls=[...(data.files||[])].filter(f=>/^image\//.test(f.type)).map(f=>URL.createObjectURL(f));
-  const n=urls.length,cap=data.text||copied||'',sh=$('#share .sh');sh.className='sh';
-  sh.innerHTML=`<div class="p1"><div class="sh-top">${n?`<span class="th" style="background-image:url(${urls[0]})"></span>`:''}<div><b>${n?`사진 ${n}장`:'게시물 문구'}</b><small>어디로 보낼까요?</small></div><button type="button" class="sh-x" data-x="1" aria-label="닫기">${X}</button></div>
-  <div class="apps"><button type="button" data-ig="1"><em style="background:linear-gradient(40deg,#FFB13C,#F0416C 48%,#8B3BE0)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M16.800 7.200v.01"/></svg></em>Instagram</button><span><em style="background:#34C759"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c5 0 8.500 3 8.500 7s-3.500 7-8.500 7c-1 0-2-.1-2.900-.4L5 20l.900-3.900C4.400 14.800 3.500 13 3.500 11c0-4 3.500-7 8.500-7Z"/></svg></em>메시지</span><span><em style="background:#8E8E93"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M4 20h16"/></svg></em>저장</span></div></div>
-  <div class="post"><h2>새 게시물</h2>${n?`<div class="strip">${urls.map(u=>`<div style="background-image:url(${u})"></div>`).join('')}</div>`:''}<p class="cap"></p><button type="button" class="up" data-up="1">공유하기</button><p class="note">시연용 화면이에요. 실제로 올라가지는 않아요.</p></div>`;
-  sh.querySelector('.cap').textContent=cap;
-  void sh.offsetWidth;$('#share').classList.add('on');
-  return new Promise((ok,no)=>{pend={ok,no}});
-}
-function closeShare(done){
-  $('#share').classList.remove('on');
-  if(pend){const p=pend;pend=null;done?p.ok():p.no(new DOMException('공유를 취소했어요','AbortError'))}
-  const u=urls;urls=[];setTimeout(()=>u.forEach(x=>URL.revokeObjectURL(x)),600);
-}
-$('#share').addEventListener('click',e=>{
-  if(e.target.id==='share'||e.target.closest('[data-x]'))return closeShare();
-  if(e.target.closest('[data-ig]'))$('#share .sh').classList.add('p2');
-  const up=e.target.closest('[data-up]');if(up&&!up.disabled){up.disabled=true;up.textContent='올리는 중…';setTimeout(()=>{closeShare(true);toBeat('upload')},1100)}
 });
 
 /* ───────── 무대 크기 ───────── */
