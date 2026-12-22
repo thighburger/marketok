@@ -47,7 +47,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #owner [data-on]{display:none}
 @keyframes breathe{50%{transform:scaleY(1.008)}}
 @keyframes blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.08)}}
-@keyframes pop{from{opacity:0;transform:translateY(16px)}}
+@keyframes pop{from{transform:translateY(26px)}}
 @keyframes drip{0%{transform:none;opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(26px);opacity:0}}
 [data-mood=worry] #owner [data-on~=worry],[data-mood=look] #owner [data-on~=look],[data-mood=aha] #owner [data-on~=aha],[data-mood=ask] #owner [data-on~=ask],[data-mood=cheer] #owner [data-on~=cheer]{display:block}
 #owner .pose{animation:pop .38s cubic-bezier(.2,1.2,.4,1)}
@@ -112,8 +112,8 @@ background:#0B0B0C;box-shadow:inset 0 0 0 1.5px #2b2a29,inset 0 0 0 4px #A9A39A,
 .locked .homebar::after{background:#fff}
 
 /* 잠금 화면 */
-#lock{position:absolute;inset:0;z-index:20;width:100%;color:#fff;text-align:center;display:block;background:radial-gradient(90% 46% at 82% 16%,#FFE3A6 0,rgba(255,227,166,0) 70%),linear-gradient(178deg,#5FA9B8 0,#8CC4BE 34%,#F3B889 72%,#E98256 100%);transition:transform .55s cubic-bezier(.5,0,.2,1),visibility 0s .55s;transform:translateY(-102%);visibility:hidden}
-.locked #lock{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#lock{position:absolute;inset:0;z-index:20;width:100%;color:#fff;text-align:center;display:block;background:radial-gradient(90% 46% at 82% 16%,#FFE3A6 0,rgba(255,227,166,0) 70%),linear-gradient(178deg,#5FA9B8 0,#8CC4BE 34%,#F3B889 72%,#E98256 100%);transition:transform .55s cubic-bezier(.5,0,.2,1),visibility 0s .55s;transform:translateY(-102%);visibility:hidden;pointer-events:none}
+.locked #lock{transform:none;visibility:visible;pointer-events:auto;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 #lock .date{position:absolute;left:0;right:0;top:92px;font-size:21px;font-weight:600}
 #lock .time{position:absolute;left:0;right:0;top:112px;font-size:104px;line-height:1.1;font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 #lock .nts{position:absolute;left:14px;right:14px;bottom:112px;display:grid;gap:9px;text-align:left}
@@ -128,6 +128,17 @@ background:#0B0B0C;box-shadow:inset 0 0 0 1.5px #2b2a29,inset 0 0 0 4px #A9A39A,
 #lock .foot{position:absolute;left:44px;right:44px;bottom:42px;display:flex;justify-content:space-between}
 #lock .foot span{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:rgba(60,30,10,.28)}
 #lock .foot svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+
+/* 손가락: 폰 안에서는 화살표 대신 누르는 자리를 보여준다 */
+.screen,.screen *{cursor:none}
+#touch{position:absolute;left:0;top:0;z-index:40;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s}
+#touch.on{opacity:1}
+#touch::before,#touch::after{content:"";position:absolute;inset:0;border-radius:50%}
+#touch::before{background:rgba(20,18,16,.2);box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.85),0 2px 10px rgba(20,18,16,.22);transition:transform .14s,background-color .14s}
+#touch.down::before{transform:scale(.74);background:rgba(20,18,16,.42)}
+#touch::after{box-shadow:0 0 0 3px rgba(255,107,44,.75);opacity:0}
+#touch.tap::after{animation:tap .5s ease-out}
+@keyframes tap{0%{opacity:1;transform:scale(.7)}100%{opacity:0;transform:scale(1.7)}}
 
 /* 시연용 공유 화면 */
 #share{position:absolute;inset:0;z-index:25;background:rgba(0,0,0,.28);display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
@@ -276,6 +287,7 @@ background:#0B0B0C;box-shadow:inset 0 0 0 1.5px #2b2a29,inset 0 0 0 4px #A9A39A,
       <div id="share" role="dialog" aria-label="시연용 공유 화면"><div class="sh"></div></div>
       <div class="bar" aria-hidden="true"><b></b><svg viewBox="0 0 79 14" fill="currentColor"><rect x="0" y="8.500" width="3.300" height="5" rx="1"/><rect x="5" y="6" width="3.300" height="7.500" rx="1"/><rect x="10" y="3.300" width="3.300" height="10.200" rx="1"/><rect x="15" y=".6" width="3.300" height="12.900" rx="1"/><path d="M33.200 3.300c2.400 0 4.600.9 6.200 2.500l1.200-1.200A10.600 10.600 0 0 0 33.200 1.600c-2.900 0-5.500 1.100-7.400 3L27 5.800a8.900 8.900 0 0 1 6.200-2.500Zm0 3.900c1.300 0 2.500.5 3.400 1.300l1.200-1.200a6.700 6.700 0 0 0-9.200 0l1.200 1.200c.9-.8 2.100-1.300 3.400-1.300Zm0 3.700c-.7 0-1.300.3-1.700.7l1.700 1.800 1.700-1.800c-.4-.4-1-.7-1.700-.7Z"/><rect x="48.500" y=".9" width="25" height="12.300" rx="3.900" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="50.300" y="2.700" width="21.400" height="8.700" rx="2.300"/><path d="M75 5v4.200c.9-.3 1.400-1.100 1.400-2.100S75.900 5.300 75 5Z" opacity=".5"/></svg></div>
       <div class="isle"></div>
+      <div id="touch" aria-hidden="true"></div>
       <button type="button" class="homebar" id="homebar" title="잠금 화면으로" aria-label="잠금 화면으로"></button>
     </div>
   </div>
@@ -290,11 +302,17 @@ const BEATS=[
   {id:'start',mood:'look',say:'마케팅은 모르는데\n저도 할 수 있을까요?'},
   {id:'explore',mood:'look',say:'다른 빵집에선\n이런 글이 터졌네요?'},
   {id:'why',mood:'aha',say:'아, 이래서\n반응이 좋았구나!'},
-  {id:'make',mood:'ask',say:'우리 소금빵도\n이렇게 나오네요!'},
-  {id:'edit',mood:'look',say:'제 말투로\n조금만 고칠게요.'},
+  {id:'writing',mood:'ask',say:'우리 소금빵으로\n바꿔 주세요!'},
+  {id:'make',mood:'aha',say:'와, 진짜\n우리 가게 글이네요!'},
+  {id:'edit',mood:'look',say:'우리 가게 일은\n제가 제일 잘 알죠.'},
+  {id:'ready',mood:'aha',say:'사진이랑 글까지\n다 준비됐네요?'},
   {id:'upload',mood:'cheer',say:'올렸다!\n제가 직접 했어요.'},
-  {id:'result',mood:'cheer',say:'다음엔 뭘 올릴지\n이제 알겠어요.'}];
-const FLOW=[['탐색','explore','why'],['만들기','make','edit'],['올리기','upload'],['다음 글','result']];
+  {id:'num',mood:'look',say:'며칠 지나서\n반응을 적어 봤어요.'},
+  {id:'result',mood:'look',say:'다음에 뭘 올릴지\n여기 다 나오네요.'},
+  {id:'quiet',mood:'aha',say:'대행사 글은\n이래서 조용했구나.'},
+  {id:'end',mood:'cheer',say:'맡길 땐 몰랐는데\n같이 해 보니까\n알겠어요.'}];
+// [이름, 눌렀을 때 갈 대사, 같은 단계인 대사…]
+const FLOW=[['탐색','explore','why'],['만들기','make','writing','edit'],['올리기','upload','ready'],['성과 보기','result','num','quiet','end']];
 let beat=-1;
 $('#flow').innerHTML=FLOW.map(f=>`<li><button type="button" data-b="${f[1]}">${f[0]}</button></li>`).join('');
 function setBeat(i){
@@ -306,19 +324,25 @@ function setBeat(i){
 const toBeat=id=>{const i=BEATS.findIndex(b=>b.id===id);if(i>=0)setBeat(i)};
 $('#flow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)toBeat(b.dataset.b)});
 let lastStep='start';
-/* 앱의 지금 화면을 읽는다: 첫 화면 → 탐색 → 터진 이유 → 초안 → 고친 초안 → 내 성과 */
+/* 앱의 지금 화면을 읽어 어느 대사인지 고른다 */
 function stepOf(d){
   const shown=q=>{const e=d.querySelector(q);return !!e&&!e.hidden};
   if(shown('#onb'))return 'start';
   if(shown('#ref'))return 'why';
   const t=d.querySelector('#main')?.dataset.tab;
   if(t==='find')return 'explore';
-  if(t==='mine')return 'result';
-  const items=[...d.querySelectorAll('#feed>*')],draft=x=>!!x.querySelector('.cn-track'),k=items.findLastIndex(draft);
-  if(t!=='make'||k<0)return '';
-  const ask=items.slice(0,k).findLast(x=>x.querySelector('.me')),say=ask?.querySelector('.me').textContent||'';
-  const fresh=ask?.querySelector('.me-r')||/이런 느낌|살려|하나 더 만들|새\s*글|다른 글|(글|게시물|포스트|카드뉴스).*(만들|써)/.test(say);
-  return ask&&!fresh&&items.slice(0,k).some(draft)?'edit':'make';
+  const on=q=>shown('#sheet')&&d.querySelector('#sheet '+q);
+  if(t==='mine')return on('#num')?'num':/대행사/.test(on('.ps .dt')?.textContent)?'quiet':'result';
+  if(t!=='make')return '';
+  if(on('.upl'))return 'ready';
+  if(on('[data-up=done]'))return 'upload';
+  // 만들기: 마지막 부탁이 무엇이고, 그 뒤에 글이 나왔는지 본다
+  const items=[...d.querySelectorAll('#feed>*')],draft=x=>!!x.querySelector('.cn-track'),a=items.findLastIndex(x=>x.querySelector('.me'));
+  if(a<0)return '';
+  const say=items[a].querySelector('.me').textContent,done=items.slice(a+1).some(draft);
+  if(/이 글 살려/.test(say))return done?'end':'quiet';
+  if(items[a].querySelector('.me-r')||/이런 느낌|하나 더 만들|새\s*글|다른 글|(글|게시물|포스트|카드뉴스).*(만들|써)/.test(say))return done?'make':'writing';
+  return !/추천|아이디어|뭐\s*올리/.test(say)&&items.slice(0,a).some(draft)?'edit':'';
 }
 function follow(d){
   let t=0,seen='start';
@@ -355,18 +379,60 @@ addEventListener('keydown',keys);
 function look(x,y){const r=$('#owner').getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height*.4),d=Math.hypot(dx,dy)||1,m=Math.min(1,d/260);$('#eyes').style.transform=`translate(${dx/d*7*m}px,${dy/d*5*m}px)`}
 addEventListener('pointermove',e=>look(e.clientX,e.clientY));
 
+/* 손가락 표시 */
+const glass=$('.screen'),dot=$('#touch');let rest;
+function finger(t,at){
+  const go=e=>{const [x,y]=at(e.clientX,e.clientY),r=glass.getBoundingClientRect(),k=r.width/402;look(r.left+x*k,r.top+y*k);if(e.pointerType!=='mouse')return;dot.style.transform=`translate(${x}px,${y}px)`;dot.classList.add('on');clearTimeout(rest);rest=setTimeout(()=>dot.classList.contains('down')||dot.classList.remove('on'),1100)};
+  t.addEventListener('pointermove',go,true);
+  t.addEventListener('pointerdown',e=>{go(e);dot.classList.add('down');dot.classList.remove('tap');void dot.offsetWidth;dot.classList.add('tap')},true);
+  t.addEventListener('pointerup',()=>dot.classList.remove('down'),true);
+  (t.document?.documentElement||t).addEventListener('pointerleave',()=>dot.classList.remove('on','down'));
+}
+finger(glass,(x,y)=>{const r=glass.getBoundingClientRect(),k=402/r.width;return[(x-r.left)*k,(y-r.top)*k]});
+
+/* 마우스로도 폰처럼 끌어서 넘긴다 */
+function swipe(w){
+  const d=w.document;let g=null,held=0;
+  const area=(n,x)=>{for(;n&&n.nodeType===1;n=n.parentElement){const c=w.getComputedStyle(n);if(/auto|scroll/.test(x?c.overflowX:c.overflowY)&&(x?n.scrollWidth-n.clientWidth:n.scrollHeight-n.clientHeight)>1)return n}return null};
+  const drop=()=>{
+    const s=g;g=null;if(!s||!s.el)return;held=w.performance.now()+80;
+    const el=s.el,p=s.x?'scrollLeft':'scrollTop',max=s.x?el.scrollWidth-el.clientWidth:el.scrollHeight-el.clientHeight,from=el[p];
+    if(w.performance.now()-s.t>90)s.v=0;
+    let to=from-s.v*(s.snap?140:320);
+    if(s.snap){const c=w.getComputedStyle(el),pad=parseFloat(c.scrollPaddingLeft)||0,b=el.getBoundingClientRect(),
+      at=[...el.children].map(k=>{const r=k.getBoundingClientRect(),l=from+r.left-b.left;return w.getComputedStyle(k).scrollSnapAlign.includes('center')?l-(b.width-r.width)/2:l-pad}).map(v=>Math.max(0,Math.min(max,v))),
+      near=v=>at.reduce((m,a,i)=>Math.abs(a-v)<Math.abs(at[m]-v)?i:m,0),one=near(s.p0);
+      if(at.length)to=at[Math.max(one-1,Math.min(one+1,near(to)))]}
+    to=Math.max(0,Math.min(max,to));
+    const t0=w.performance.now(),ms=s.snap?340:Math.min(700,200+Math.abs(to-from)*1.6),step=now=>{const q=Math.min(1,Math.max(0,(now-t0)/ms));if(s.id!==swipe.id)return void(el.style.scrollSnapType='');el[p]=from+(to-from)*(1-(1-q)**3);if(q<1)w.requestAnimationFrame(step);else el.style.scrollSnapType=''};
+    w.requestAnimationFrame(step);
+  };
+  d.addEventListener('pointerdown',e=>{swipe.id=(swipe.id||0)+1;g=e.pointerType==='mouse'&&!e.button&&!e.target.closest('input,textarea,select')?{id:swipe.id,cx:e.clientX,cy:e.clientY,n:e.target,v:0}:null},true);
+  d.addEventListener('pointermove',e=>{
+    if(!g)return;if(!(e.buttons&1))return drop();
+    const z=d===document?402/glass.getBoundingClientRect().width:1,dx=(e.clientX-g.cx)*z,dy=(e.clientY-g.cy)*z;
+    if(!g.el){if(Math.hypot(dx,dy)<7)return;g.x=Math.abs(dx)>Math.abs(dy);g.el=area(g.n,g.x);if(!g.el)return void(g=null);
+      g.snap=g.x&&w.getComputedStyle(g.el).scrollSnapType!=='none';g.el.style.scrollSnapType='none';g.p0=g.x?g.el.scrollLeft:g.el.scrollTop;g.last=g.x?dx:dy;g.t=w.performance.now()}
+    const m=g.x?dx:dy,now=w.performance.now();g.el[g.x?'scrollLeft':'scrollTop']=g.p0-m;
+    if(now>g.t){g.v=g.v*.6+(m-g.last)/(now-g.t)*.4;g.last=m;g.t=now}
+  },true);
+  w.addEventListener('pointerup',drop,true);
+  w.addEventListener('click',e=>{if(w.performance.now()<held){e.stopPropagation();e.preventDefault()}},true);
+}
+swipe(window);
+
 /* 앱이 뜰 때마다: 상태바 여백, 공유 화면, 단축키를 끼워 넣는다 (같은 주소라서 가능) */
 let copied='';
 app.addEventListener('load',()=>{
   const w=app.contentWindow,d=app.contentDocument;if(!d||w.location.href==='about:blank')return;
-  const st=d.createElement('style');st.textContent=':root{--st:59px!important;--sb:34px!important}*{scrollbar-width:none}::-webkit-scrollbar{display:none}[data-ob=install],#inst{display:none!important}';d.head.appendChild(st);
+  const st=d.createElement('style');st.textContent=':root{--st:59px!important;--sb:34px!important}*{scrollbar-width:none}::-webkit-scrollbar{display:none}[data-ob=install],#inst{display:none!important}*{cursor:none!important}body{-webkit-user-select:none;user-select:none}img{-webkit-user-drag:none}';d.head.appendChild(st);
   const put=(o,k,v)=>{try{Object.defineProperty(o,k,{value:v,configurable:true})}catch(e){}};
   put(w.navigator,'canShare',()=>true);put(w.navigator,'share',openShare);
   const mm=w.matchMedia.bind(w);put(w,'matchMedia',q=>/pointer:\s*coarse/.test(q)?{matches:true,media:q,addEventListener(){},removeEventListener(){}}:mm(q)); // 데스크톱에서도 휴대폰처럼 공유한다
   follow(d);
   const c=w.navigator.clipboard;if(c&&c.writeText){const old=c.writeText.bind(c);put(c,'writeText',t=>{copied=String(t);return old(t).catch(()=>{})})}
   w.addEventListener('keydown',keys);
-  w.addEventListener('pointermove',e=>{const r=app.getBoundingClientRect(),s=r.width/402;look(r.left+e.clientX*s,r.top+e.clientY*s)});
+  finger(w,(x,y)=>[x,y]);swipe(w);
 });
 
 /* ───────── 시연용 공유 화면 ───────── */
