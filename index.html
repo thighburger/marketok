@@ -123,7 +123,7 @@ h1,h2,h3,h4,p{margin:0}
 /* header (floats over content, iOS scroll-edge blur) */
 #top{position:absolute;top:0;left:0;right:0;z-index:20;height:var(--hh);padding:var(--st) max(14px,calc((100% - var(--col))/2 + 14px)) 0 max(16px,calc((100% - var(--col))/2 + 16px));display:flex;align-items:center;gap:8px}
 #top::before{content:"";position:absolute;inset:0 0 -22px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(250,247,244,.95),rgba(250,247,244,.8) 60%,rgba(250,247,244,0));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(to bottom,#000 60%,transparent);mask-image:linear-gradient(to bottom,#000 60%,transparent)}
-.brand{display:flex;align-items:center;gap:8px;font:25px/1 var(--fd);color:var(--brand);margin-right:auto}
+.brand{display:flex;align-items:center;gap:8px;font:25px/1 var(--fd);color:var(--brand);margin-right:auto;white-space:nowrap;flex:none}
 .brand .masc{width:32px}
 .who{display:flex;align-items:center;gap:9px;margin-right:auto;overflow:hidden}
 .who .masc{width:34px;flex:none}
@@ -132,7 +132,7 @@ h1,h2,h3,h4,p{margin:0}
 .who small{display:flex;align-items:center;gap:5px;color:var(--ink2);font-size:12.5px;font-weight:500;white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .caps{display:flex;align-items:center;gap:10px;height:38px;padding:0 13px;border-radius:999px;flex:none;white-space:nowrap}
-@media (max-width:359px){.jsonbtn span{display:none}.jsonbtn{padding:0 11px}.caps{padding:0 11px}}
+@media (max-width:359px){.jsonbtn span{display:none}.jsonbtn{padding:0 11px}.caps{padding:0 11px}.brand{font-size:21px;gap:6px}.brand .masc{width:28px}}
 .pill{display:inline-flex;align-items:center;gap:4px;font:700 15px var(--f);font-variant-numeric:tabular-nums}
 .pill .ic{width:19px;height:19px}
 .pill.flame .ic{color:var(--brand)}.pill.bolt .ic{color:var(--yel)}
@@ -1145,13 +1145,25 @@ async function syncMem(){
   return beFetch('/api/memory',{storeKey:storeKey(),bizType:S.biz?.type||'cafe',storeName:NAME(),profile:S.mem.profile,facts:S.mem.facts,prefs:S.mem.prefs},8000);
 }
 function localExtractMem(text){
-  const lines=String(text||'').split(/[\n.!?。]+/).map(s=>s.trim()).filter(Boolean);
+  // 문장을 다시 쉼표·"~이고,"·"~하며" 단위 절로 나눈다. "대표 메뉴는 A이고, 영업시간은 10시부터…"가 한 칸에 몰리지 않게 (3,800원의 쉼표는 그대로)
+  const lines=String(text||'').split(/[\n.!?。]+|,(?!\d)\s*|(?<=[고며])\s+(?=\S+[은는이가]\s)/).map(s=>s.trim()).filter(s=>s.length>1);
   const out={product:'',spec:'',strength:'',pitch:''},rest=[];
+  // JS의 \b는 한글 사이에서 동작하지 않아서 "10시부터"처럼 붙은 말을 직접 적는다
+  const RX={
+    spec:/(\d[\d,]*\s*원|영업|오픈|마감|휴무|정기휴|주차|출구|위치|[가-힣]역|예약|택배|배송|\d+\s*시\s*(부터|까지|~|-))/,
+    specWeak:/(\d+\s*시|매일|평일|주말|오전|오후|[가-힣]동\s)/,
+    product:/(대표|메뉴|시그니처|인기|베스트|수업|작품|상품|판매|굽|만드|만듭)/,
+    strength:/(재료|유기농|버터|100%|직접|소량|1:1|정원|리필|유지력|핏|소재|경력|강점|로스팅|수제|장인)/,
+    pitch:/(분위기|조용|혼밥|혼카페|단골|선물|데일리|따뜻|편하|손님|추천)/,
+  };
+  const add=(k,s)=>{out[k]=out[k]?(out[k].length+s.length<=80?out[k]+', '+s:out[k]):s};
   lines.forEach(s=>{
-    if(!out.spec&&/(\d[\d,]*원|시~|시\b|오전|오후|휴무|주차|출구|위치|역\b|동\b|예약|택배)/.test(s))out.spec=s;
-    else if(!out.product&&/(대표|메뉴|시그니처|인기|베스트|수업|작품|상품|판매|굽|만드)/.test(s))out.product=s;
-    else if(!out.strength&&/(재료|유기농|버터|100%|직접|소량|1:1|정원|리필|유지력|핏|소재|경력|강점)/.test(s))out.strength=s;
-    else if(!out.pitch&&/(분위기|조용|혼밥|혼카페|단골|선물|데일리|따뜻|편하|손님|추천)/.test(s))out.pitch=s;
+    if(RX.spec.test(s)&&!(RX.product.test(s)&&!out.product&&!/(영업|휴무|위치|출구|역|부터|까지)/.test(s)))add('spec',s);
+    else if(RX.product.test(s)&&!out.product)add('product',s);
+    else if(RX.strength.test(s))add('strength',s);
+    else if(RX.pitch.test(s))add('pitch',s);
+    else if(RX.product.test(s))add('product',s);
+    else if(RX.specWeak.test(s))add('spec',s);
     else rest.push(s);
   });
   ['product','spec','strength','pitch'].forEach(k=>{if(!out[k]&&rest.length)out[k]=rest.shift()});
@@ -1980,6 +1992,7 @@ async function loadIgStats(silent=false){
   try{
     const res=await fetch('/api/ig');
     const j=await res.json().catch(()=>null);
+    if(res.status===503)throw new Error('아직 인스타그램 계정이 연결되지 않았어요. 연결하면 실제 반응을 보여 드릴게요');
     if(!res.ok||!j||!j.ok)throw new Error((j&&j.error)||`조회 실패 (${res.status})`);
     igLive=j;
   }catch(e){
@@ -1991,7 +2004,7 @@ async function loadIgStats(silent=false){
 function igLiveHTML(){
   const btn=`<button type="button" class="btn ghost sm" data-ig-load="1"${igLoading?' disabled':''}>${I('refresh')}<span>${igLoading?'불러오는 중…':(igLive?'새로고침':'불러오기')}</span></button>`;
   if(!igLive){
-    return `<div class="ig-live"><div class="ig-live-h"><div><h3>실제 인스타그램 반응</h3><small>${igErr?esc(igErr):'연결된 계정(@IG)의 최근 게시물 반응을 가져와요'}</small></div>${btn}</div></div>`;
+    return `<div class="ig-live"><div class="ig-live-h"><div><h3>실제 인스타그램 반응</h3><small>${igErr?esc(igErr):'인스타 계정이 연결돼 있으면 최근 게시물 반응을 불러와요'}</small></div>${btn}</div></div>`;
   }
   const s=igLive.summary||{},kpis=[{label:'좋아요',value:fmt(s.likes||0),icon:'heart'},{label:'댓글',value:fmt(s.comments||0),icon:'chat'}];
   if(s.hasInsights){kpis.push({label:'도달',value:fmt(s.reach||0),icon:'eye'},{label:'저장',value:fmt(s.saved||0),icon:'bookmark'})}
@@ -2083,7 +2096,9 @@ function renderReport(){
   <div id="dec-out">${decOut()}</div></div></div>
   <p class="rp-note">위 리포트는 예시 데이터예요. 실제 서비스에서는 인스타그램·네이버 플레이스 계정을 연결해 내 숫자를 불러와요.</p>`;
 }
-$('#v-report').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S.dec[k]=Math.max(0,Math.floor(+e.target.value||0));save();$('#dec-out').innerHTML=decOut()});
+$('#v-report').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const raw=e.target.value,n=+raw;
+  if(raw!==''&&(!Number.isFinite(n)||n<0)){e.target.value=S.dec[k]||0;e.target.setAttribute('aria-invalid','true');toast('숫자는 0 이상으로 넣어 주세요');return}
+  e.target.removeAttribute('aria-invalid');S.dec[k]=Math.floor(n||0);save();$('#dec-out').innerHTML=decOut()});
 $('#v-report').addEventListener('click',async e=>{
   if(e.target.closest('[data-ig-load]'))return loadIgStats();
   if(e.target.closest('[data-ai-rep]'))return generateAiReport();
