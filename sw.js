@@ -1,6 +1,6 @@
 /* 마케톡 service worker: works offline after the first visit, picks up new deploys when online. */
-const CACHE = 'marketok-v2';
-const CORE = ['/', '/manifest.webmanifest', '/icon.svg', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png'];
+const CACHE = 'marketok-v3';
+const CORE = ['/', '/demo/', '/manifest.webmanifest', '/icon.svg', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png'];
 const FONT_HOSTS = /(^|\.)fonts\.googleapis\.com$|(^|\.)fonts\.gstatic\.com$|(^|\.)cdn\.jsdelivr\.net$/;
 
 self.addEventListener('install', e => {
@@ -21,14 +21,16 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
 
   // The page itself: network first so a new deploy shows up, cached copy when offline.
+  // The app and the presenter page (/demo) each keep their own cached copy.
   if (req.mode === 'navigate') {
+    const page = /^\/demo(\/|$)/.test(url.pathname) ? '/demo/' : '/';
     e.respondWith(
       fetch(req)
         .then(res => {
-          if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('/', copy)); }
+          if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(page, copy)); }
           return res;
         })
-        .catch(() => caches.match('/'))
+        .catch(() => caches.match(page))
     );
     return;
   }

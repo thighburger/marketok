@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마케톡 시연</title>
+<meta name="theme-color" content="#C6E8DE">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 한 장면: 계산대 뒤의 사장님(왼쪽) → 말풍선 → 계산대 앞에 세운 아이폰(오른쪽).
+   1600×900 무대를 통째로 확대·축소하고, 벽과 계산대만 화면 끝까지 늘린다. */
+:root{color-scheme:light;
+--wall:#C6E8DE;--wall-dim:#D3DCD9;--green:#1D6656;--green-d:#154D41;
+--brand:#FF6B2C;--butter:#FFC94D;--cream:#FFF8EC;--ink:#1C1714;--ink2:#5F5650;
+--k:1; /* 무대 배율, JS가 채운다 */
+--f:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+--fd:'Jua','Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;
+--ios:-apple-system,BlinkMacSystemFont,'SF Pro Text','Apple SD Gothic Neo','Pretendard Variable',Pretendard,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--wall);color:var(--ink);font:500 16px/1.5 var(--f);overflow:hidden;word-break:keep-all;-webkit-font-smoothing:antialiased;transition:background-color .9s ease}
+body[data-mood=worry]{background:var(--wall-dim)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:8px}
+
+.counter{position:fixed;left:0;right:0;bottom:0;height:calc(160px*var(--k));background:var(--green)}
+.counter::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(26px*var(--k));background:var(--cream);box-shadow:0 calc(7px*var(--k)) 0 var(--green-d)}
+#stage{position:fixed;left:50%;bottom:0;width:1600px;height:900px;transform-origin:50% 100%;transform:translateX(-50%) scale(var(--k))}
+#stage>*{position:absolute}
+
+/* 벽 */
+.sign{left:70px;top:58px;display:flex;align-items:center;gap:14px;font:400 40px/1 var(--fd);color:var(--green)}
+.sign svg{width:46px;height:46px}
+.shelf{left:44px;top:176px;width:330px;height:190px}
+
+/* 사장님 */
+#owner{left:206px;bottom:156px;width:600px;height:640px;overflow:visible}
+#owner .body{transform-origin:300px 640px;animation:breathe 4.4s ease-in-out infinite}
+#owner .head{transform-origin:300px 372px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+#owner .eyes{transition:transform .18s ease-out}
+#owner .blink{transform-origin:300px 258px;animation:blink 5.2s infinite}
+#owner .brow{transition:transform .35s cubic-bezier(.3,1.4,.5,1);transform-box:fill-box;transform-origin:center}
+#owner [data-on]{display:none}
+@keyframes breathe{50%{transform:scaleY(1.008)}}
+@keyframes blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.08)}}
+@keyframes pop{from{opacity:0;transform:translateY(16px)}}
+@keyframes drip{0%{transform:none;opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+[data-mood=worry] #owner [data-on~=worry],[data-mood=look] #owner [data-on~=look],[data-mood=aha] #owner [data-on~=aha],[data-mood=ask] #owner [data-on~=ask],[data-mood=cheer] #owner [data-on~=cheer]{display:block}
+#owner .pose{animation:pop .38s cubic-bezier(.2,1.2,.4,1)}
+[data-mood=worry] .head{transform:rotate(-5deg) translateY(6px)}
+[data-mood=look] .head{transform:rotate(4deg) translateY(4px)}
+[data-mood=aha] .head{transform:rotate(-2deg) translateY(-8px)}
+[data-mood=ask] .head{transform:rotate(3deg)}
+[data-mood=cheer] .head{transform:translateY(-10px)}
+[data-mood=worry] .b1{transform:translateY(2px) rotate(-17deg)}[data-mood=worry] .b2{transform:translateY(2px) rotate(17deg)}
+[data-mood=aha] .brow{transform:translateY(-13px)}
+[data-mood=cheer] .brow,[data-mood=ask] .brow{transform:translateY(-6px)}
+.sweat{animation:drip 2.4s ease-in infinite}
+.hop #owner{animation:hop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes hop{40%{transform:translateY(-16px)}}
+
+/* 말풍선 */
+#say{left:728px;top:92px;width:350px;min-height:128px;padding:28px 30px 30px;background:#fff;border-radius:34px;font:400 36px/1.34 var(--fd);letter-spacing:-.01em;display:flex;align-items:center;text-wrap:balance;filter:drop-shadow(0 10px 0 rgba(29,102,86,.14))}
+#say::after{content:"";position:absolute;left:26px;bottom:-34px;width:52px;height:42px;background:#fff;clip-path:path('M8 0H52C44 18 28 34 0 40C10 28 12 14 8 0Z')}
+#say span{display:block}
+#say.in{animation:say .42s cubic-bezier(.2,1.3,.4,1)}
+@keyframes say{from{transform:translateY(10px) scale(.94);opacity:.2}}
+
+/* 계산대 위 */
+.board{left:62px;bottom:134px;width:218px;padding:20px 20px 22px;background:var(--ink);color:#fff;border:9px solid #C98B4E;border-radius:12px;box-shadow:0 14px 0 -8px rgba(21,77,65,.35)}
+.board h1{margin:0 0 10px;font:400 25px/1.25 var(--fd);color:var(--butter)}
+.board p{margin:0;font-size:17.5px;line-height:1.62;font-weight:600}
+.tray{left:716px;bottom:118px;width:310px;height:132px}
+
+/* 계산대 앞: 흐름과 발표자 버튼 */
+.flow{left:330px;bottom:38px;margin:0;padding:0;list-style:none;display:flex;align-items:center;gap:10px}
+.flow button{height:54px;padding:0 24px;border-radius:27px;font:400 25px/54px var(--fd);color:#CBE7DF;transition:background-color .3s,color .3s}
+.flow button:hover{background:rgba(255,255,255,.1)}
+.flow [aria-current=step]{background:var(--butter)!important;color:var(--ink)}
+.flow li+li::before{content:"";display:inline-block;width:11px;height:11px;margin:0 20px 0 6px;border:solid #6FA99B;border-width:3px 3px 0 0;transform:rotate(45deg) translateY(-2px)}
+.ctl{left:62px;bottom:38px;display:flex;gap:10px}
+.ctl button{height:54px;border-radius:27px;padding:0 20px;display:flex;align-items:center;gap:8px;background:var(--green-d);color:#CBE7DF;font-weight:700;font-size:17px}
+.ctl button:hover{color:#fff}
+.ctl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ctl .ic{width:54px;padding:0;justify-content:center}
+.flow :focus-visible,.ctl :focus-visible{outline-color:#fff;border-radius:27px}
+
+/* 아이폰: 402×874pt 화면 + 베젤 + 티타늄 테두리 */
+#phone{left:1112px;top:16px;width:430px;height:902px;transform-origin:0 0;transform:scale(.945);border-radius:69px;padding:14px;
+background:#0B0B0C;box-shadow:inset 0 0 0 1.5px #2b2a29,inset 0 0 0 4px #A9A39A,inset 0 0 0 5px #6E6962,inset 1px 0 0 5.5px #E7E1D8,0 0 0 1px #8D877E,0 40px 60px -26px rgba(16,60,50,.55),0 12px 24px -10px rgba(16,60,50,.35)}
+#phone i{position:absolute;width:4px;border-radius:2px;background:linear-gradient(90deg,#77716A,#CFC8BE)}
+#phone i:nth-of-type(1){left:-4px;top:168px;height:34px}
+#phone i:nth-of-type(2){left:-4px;top:232px;height:64px}
+#phone i:nth-of-type(3){left:-4px;top:312px;height:64px}
+#phone i:nth-of-type(4){right:-4px;top:262px;height:104px;background:linear-gradient(270deg,#77716A,#CFC8BE)}
+.screen{position:relative;width:402px;height:874px;border-radius:55px;overflow:hidden;background:#FAF7F4;isolation:isolate;font-family:var(--ios);clip-path:inset(0 round 55px)}
+.screen iframe{position:absolute;inset:0;width:402px;height:874px;border:0;background:#FAF7F4;transition:transform .5s cubic-bezier(.2,.9,.3,1),filter .4s}
+.locked .screen iframe{transform:scale(.9);filter:blur(6px)}
+.bar{position:absolute;inset:0 0 auto;height:59px;z-index:30;pointer-events:none;color:#000;transition:color .3s}
+.locked .bar{color:#fff}
+.bar b{position:absolute;left:52px;top:20px;font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.02em;transition:opacity .2s}
+.locked .bar b{opacity:0}
+.bar svg{position:absolute;right:31px;top:23px;height:14px;width:79px}
+.isle{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:18px;background:#000;z-index:31;pointer-events:none}
+.isle::after{content:"";position:absolute;right:11px;top:12px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#27324f,#0a0d16 70%)}
+.homebar{position:absolute;left:50%;bottom:0;width:180px;height:22px;margin-left:-90px;z-index:32}
+.homebar::after{content:"";position:absolute;left:20px;right:20px;bottom:8px;height:5px;border-radius:3px;background:#000;transition:background-color .3s}
+.locked .homebar::after{background:#fff}
+
+/* 잠금 화면 */
+#lock{position:absolute;inset:0;z-index:20;width:100%;color:#fff;text-align:center;display:block;background:radial-gradient(90% 46% at 82% 16%,#FFE3A6 0,rgba(255,227,166,0) 70%),linear-gradient(178deg,#5FA9B8 0,#8CC4BE 34%,#F3B889 72%,#E98256 100%);transition:transform .55s cubic-bezier(.5,0,.2,1),visibility 0s .55s;transform:translateY(-102%);visibility:hidden}
+.locked #lock{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#lock .date{position:absolute;left:0;right:0;top:92px;font-size:21px;font-weight:600}
+#lock .time{position:absolute;left:0;right:0;top:112px;font-size:104px;line-height:1.1;font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#lock .nts{position:absolute;left:14px;right:14px;bottom:112px;display:grid;gap:9px;text-align:left}
+.nt{display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:13px 14px;border-radius:24px;background:rgba(250,247,244,.8);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);color:#111;font-size:15px;line-height:1.36}
+.nt img,.nt .ic{flex:none;width:40px;height:40px;border-radius:10px}
+.nt .ic{display:grid;place-items:center;background:#8E8E93}
+.nt .ic svg{width:24px;height:24px;fill:#fff}
+.nt b{display:block;font-weight:600;font-size:15px}
+.nt small{margin-left:auto;align-self:flex-start;flex:none;font-size:13px;color:rgba(0,0,0,.52)}
+.nt.go{animation:nudge 3.2s 1.2s ease-in-out infinite}
+@keyframes nudge{0%,80%,100%{transform:none}86%{transform:scale(1.035)}92%{transform:scale(.995)}}
+#lock .foot{position:absolute;left:44px;right:44px;bottom:42px;display:flex;justify-content:space-between}
+#lock .foot span{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:rgba(60,30,10,.28)}
+#lock .foot svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+
+/* 시연용 공유 화면 */
+#share{position:absolute;inset:0;z-index:25;background:rgba(0,0,0,.28);display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+#share.on{opacity:1;visibility:visible;transition:opacity .25s}
+.sh{width:100%;padding:18px 16px 40px;border-radius:34px 34px 0 0;background:#F4F3F1;color:#111;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.9,.3,1)}
+#share.on .sh{transform:none}
+.sh-top{display:flex;align-items:center;gap:12px;padding:0 4px 16px;border-bottom:1px solid rgba(0,0,0,.09)}
+.sh-top .th{flex:none;width:52px;height:65px;border-radius:9px;background:#E4DFD8 center/cover}
+.sh-top b{display:block;font-size:16px;font-weight:600}
+.sh-top small{font-size:13.5px;color:#6b6762}
+.sh-x{margin-left:auto;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.08);display:grid;place-items:center}
+.sh-x svg{width:14px;height:14px;stroke:#444;stroke-width:2.6;stroke-linecap:round}
+.apps{display:flex;gap:18px;padding:18px 4px 4px}
+.apps button,.apps span{width:66px;text-align:center;font-size:12.5px;line-height:1.3}
+.apps em{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 6px;border-radius:15px;font-style:normal}
+.apps svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.apps span{opacity:.42}
+.post{display:none}
+.sh.p2 .p1{display:none}.sh.p2 .post{display:block}
+.post h2{margin:0 0 14px;text-align:center;font-size:17px;font-weight:600}
+.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.strip div{flex:none;width:168px;height:210px;border-radius:12px;background:#E4DFD8 center/cover}
+.cap{margin:14px 0 16px;max-height:112px;overflow:auto;font-size:14.5px;line-height:1.5;white-space:pre-line;user-select:text}
+.up{width:100%;height:52px;border-radius:16px;background:#3478F6;color:#fff;font-size:17px;font-weight:600;text-align:center}
+.up[disabled]{opacity:.7}
+.note{margin:10px 0 0;text-align:center;font-size:12.5px;color:#6b6762}
+
+/* 좁은 화면(휴대폰)에서는 폰 속 폰 대신 앱으로 보낸다 */
+.open{display:none}
+@media (max-width:760px){
+  body{overflow:auto;background:var(--wall)}
+  #stage{position:relative;left:0;width:auto;height:100%;min-height:560px;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden}
+  #phone,.sign,.shelf,.board,.tray,.flow,.ctl{display:none}
+  #say{position:relative;order:-1;left:0;top:0;width:calc(100% - 48px);max-width:360px;font-size:27px;margin-bottom:26px;min-height:0}
+  #owner{position:relative;left:0;bottom:0;width:min(82vw,360px);height:auto;margin-bottom:94px}
+  .counter{height:112px}.counter::before{height:16px;box-shadow:0 5px 0 var(--green-d)}
+  .open{display:block;position:fixed!important;left:24px;right:24px;bottom:22px;height:56px;border-radius:28px;background:var(--butter);color:var(--ink);font:400 22px/56px var(--fd);text-align:center;text-decoration:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body data-mood="worry">
+<div class="counter"></div>
+<main id="stage">
+  <div class="sign"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M30 4a20 20 0 1 0 12 27A17 17 0 0 1 30 4Z" fill="#FFC94D"/></svg>달빛베이커리</div>
+
+  <svg class="shelf" viewBox="0 0 330 190" aria-hidden="true">
+    <g fill="#A9D6CA"><rect x="8" y="152" width="222" height="14" rx="7"/><path d="M34 166h16v10l-16 12zM188 166h16v22l-16-12z"/></g>
+    <g><path d="M30 152 52 34q5-13 16-10t9 17L66 152Z" fill="#E0994A"/><path d="M62 152 76 22q4-12 15-10t11 15l-4 125Z" fill="#EDB05F"/><path d="M52 66l16 8M48 92l16 8M77 58l17 6M75 86l17 6" stroke="#FFE1A8" stroke-width="5" stroke-linecap="round"/><path d="M20 104h92l-8 42q-1 6-8 6H36q-7 0-8-6Z" fill="#B87B42"/><path d="M24 122h84M28 138h76" stroke="#9C632F" stroke-width="4"/></g>
+    <g><path d="M136 152v-46q-12-6-9-22 4-19 34-19h28q30 0 34 19 3 16-9 22v46Z" fill="#E7A655"/><path d="M150 152v-50q-10-5-8-16 3-11 26-11h14q23 0 26 11 2 11-8 16v50Z" fill="#FFE4B5"/></g>
+  </svg>
+
+  <svg id="owner" viewBox="0 0 600 640" role="img" aria-label="앞치마를 두른 달빛베이커리 사장님">
+    <g class="body">
+      <!-- 몸통 -->
+      <path d="M142 640c0-150 34-222 112-240h92c78 18 112 90 112 240Z" fill="#FFF8EC"/>
+      <path d="M254 400q46 44 92 0l8 22q-54 52-108 0Z" fill="#EADCC4"/>
+      <path d="M232 412 222 478M368 412l10 66" stroke="#E4561A" stroke-width="17" stroke-linecap="round"/>
+      <path d="M214 470q86 22 172 0 34 72 38 170H176q4-98 38-170Z" fill="#FF6B2C"/>
+      <path d="M238 566h124v34q0 26-26 26h-72q-26 0-26-26Z" fill="#E4561A"/>
+      <path d="M304 508a19 19 0 1 0 20 27 16 16 0 0 1-20-27Z" fill="#FFC94D"/>
+      <!-- 머리 -->
+      <g class="head">
+        <path d="M264 340h72v52q-36 34-72 0Z" fill="#F0B28A"/>
+        <path d="M184 236q-8-66 30-96h172q38 30 30 96l-10 70H194Z" fill="#4A3529"/>
+        <circle cx="190" cy="268" r="23" fill="#F6C09A"/><circle cx="410" cy="268" r="23" fill="#F6C09A"/>
+        <path d="M194 232c0-70 42-104 106-104s106 34 106 104c0 90-40 142-106 142S194 322 194 232Z" fill="#FFD2AE"/>
+        <path d="M194 252q-3-46 12-72h22q-20 26-20 74ZM406 252q3-46-12-72h-22q20 26 20 74Z" fill="#8D7A6D"/>
+        <!-- 제빵 모자 -->
+        <path d="M188 186c-46-8-58-58-26-86 6-46 64-66 100-40 30-30 88-24 100 14 48-4 80 38 58 78-8 20-20 30-34 34Z" fill="#fff"/>
+        <path d="M250 60q-10 24-2 48M352 74q-22 10-26 36" stroke="#E3DACC" stroke-width="7" stroke-linecap="round" fill="none"/>
+        <path d="M186 160q114-34 228 0l-4 42q-110-32-220 0Z" fill="#FF6B2C"/>
+        <!-- 얼굴 -->
+        <ellipse cx="236" cy="300" rx="21" ry="13" fill="#FF8D7A" opacity=".45"/><ellipse cx="364" cy="300" rx="21" ry="13" fill="#FF8D7A" opacity=".45"/>
+        <path class="brow b1" d="M238 224q18-11 38-3" stroke="#4A3529" stroke-width="10" stroke-linecap="round" fill="none"/>
+        <path class="brow b2" d="M324 221q20-8 38 3" stroke="#4A3529" stroke-width="10" stroke-linecap="round" fill="none"/>
+        <g class="eyes" id="eyes">
+          <g data-on="worry look aha ask"><g class="blink"><ellipse cx="258" cy="258" rx="11.5" ry="14" fill="#2A1810"/><ellipse cx="342" cy="258" rx="11.5" ry="14" fill="#2A1810"/><circle cx="262" cy="252" r="4.6" fill="#fff"/><circle cx="346" cy="252" r="4.6" fill="#fff"/></g></g>
+          <path data-on="cheer" d="M243 263q15-19 30 0M327 263q15-19 30 0" stroke="#2A1810" stroke-width="9" stroke-linecap="round" fill="none"/>
+        </g>
+        <path d="M296 276q-8 14 6 16" stroke="#E09A6E" stroke-width="7" stroke-linecap="round" fill="none"/>
+        <path data-on="worry" d="M280 332q9-11 19-4t20-4" stroke="#2A1810" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+        <path data-on="look" d="M278 322q22 15 44 0" stroke="#2A1810" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+        <ellipse data-on="aha" cx="300" cy="330" rx="13" ry="16" fill="#7A2A1C"/>
+        <g data-on="ask cheer"><path d="M264 314h72q-2 38-36 38t-36-38Z" fill="#7A2A1C"/><path d="M280 342q20-15 40 0-8 10-20 10t-20-10Z" fill="#FF7E6B"/><path d="M268 314h64l-3 9h-58Z" fill="#fff"/></g>
+        <path class="sweat" data-on="worry" d="M424 206q15 21 0 30-16-9 0-30Z" fill="#6DB8E8"/>
+      </g>
+      <!-- 팔 -->
+      <g class="pose" data-on="worry" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M176 474Q124 540 116 596" stroke="#FFF8EC" stroke-width="66"/><path d="M118 600Q150 640 214 604" stroke="#FFD2AE" stroke-width="44"/>
+        <g transform="rotate(-9 226 540)"><rect x="152" y="452" width="150" height="186" rx="8" fill="#fff" stroke="#D9D2C6" stroke-width="3"/><path d="M172 480h78" stroke="#1C1714" stroke-width="8"/><path d="M172 504h104M172 520h88" stroke="#D9D2C6" stroke-width="6"/><path d="M172 604h112M172 604v-60" stroke="#B9B1A5" stroke-width="4"/><path d="M178 596l24-3 24 3 24-4 28 3" stroke="#8D8880" stroke-width="6"/></g>
+        <path d="M206 612q22-4 30-22M212 626q24-2 34-18" stroke="#FFD2AE" stroke-width="19"/>
+        <path d="M424 474Q486 516 506 566" stroke="#FFF8EC" stroke-width="66"/><path d="M506 562Q498 470 424 366" stroke="#FFD2AE" stroke-width="44"/><circle cx="414" cy="346" r="31" fill="#FFD2AE"/><path d="M396 356 384 326M410 338l-8-32M430 334l-2-30" stroke="#FFD2AE" stroke-width="19"/><path d="M401 330l-5-18M419 326l-3-20" stroke="#F0B28A" stroke-width="4"/>
+      </g>
+      <g class="pose" data-on="look aha ask" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M176 474Q120 536 116 590" stroke="#FFF8EC" stroke-width="66"/><path d="M118 596Q150 634 236 622" stroke="#FFD2AE" stroke-width="44"/><circle cx="244" cy="620" r="27" fill="#FFD2AE"/>
+      </g>
+      <g class="pose" data-on="look" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M424 474Q490 530 486 588" stroke="#FFF8EC" stroke-width="66"/><path d="M484 592Q444 616 398 566" stroke="#FFD2AE" stroke-width="44"/>
+        <g transform="rotate(14 380 520)"><rect x="336" y="446" width="84" height="150" rx="17" fill="#1C1714"/><rect x="342" y="452" width="72" height="138" rx="12" fill="#34302D"/><circle cx="360" cy="470" r="8" fill="#6b645e"/><circle cx="360" cy="490" r="8" fill="#6b645e"/><circle cx="378" cy="540" r="0"/></g>
+        <path d="M398 580q-34 6-50-12M404 560q-30 6-52-10" stroke="#FFD2AE" stroke-width="19"/>
+      </g>
+      <g class="pose" data-on="aha" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M424 474Q492 520 512 548" stroke="#FFF8EC" stroke-width="66"/><path d="M512 546Q520 480 496 412" stroke="#FFD2AE" stroke-width="44"/><circle cx="492" cy="392" r="30" fill="#FFD2AE"/><path d="M484 384 478 322" stroke="#FFD2AE" stroke-width="21"/><path d="M502 400h-22" stroke="#F0B28A" stroke-width="5"/>
+        <path d="M476 286v-26M510 298l18-20M442 298l-18-20" stroke="#FFC94D" stroke-width="10"/>
+      </g>
+      <g class="pose" data-on="ask" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M424 474Q476 520 512 520" stroke="#FFF8EC" stroke-width="66"/><path d="M510 520Q552 512 586 470" stroke="#FFD2AE" stroke-width="44"/><circle cx="596" cy="458" r="28" fill="#FFD2AE"/><path d="M602 448l34-20M608 460l38-8M604 472l34 2M588 444l2-28" stroke="#FFD2AE" stroke-width="18"/>
+      </g>
+      <g class="pose" data-on="cheer" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M176 474Q96 480 84 452" stroke="#FFF8EC" stroke-width="66"/><path d="M84 452Q66 390 96 336" stroke="#FFD2AE" stroke-width="44"/><circle cx="102" cy="318" r="33" fill="#FFD2AE"/><path d="M84 306h32M84 322h34" stroke="#F0B28A" stroke-width="5"/>
+        <path d="M424 474Q504 480 516 452" stroke="#FFF8EC" stroke-width="66"/><path d="M516 452Q534 390 504 336" stroke="#FFD2AE" stroke-width="44"/><circle cx="498" cy="318" r="33" fill="#FFD2AE"/><path d="M484 306h32M482 322h34" stroke="#F0B28A" stroke-width="5"/>
+      </g>
+    </g>
+  </svg>
+
+  <div id="say" aria-live="polite"><span></span></div>
+
+  <div class="board"><h1>사장님은요</h1><p>혼자 가게를 봐요<br>마케팅 직원은 없어요<br>대행사에 맡겨 봤어요</p></div>
+
+  <svg class="tray" viewBox="0 0 310 132" aria-hidden="true">
+    <path d="M10 104h290q-2 18-20 18H30q-18 0-20-18Z" fill="#B87B42"/><path d="M4 96h302v10H4z" fill="#D19A5C"/>
+    <g id="sb"><path d="M30 96c-10-26 22-56 58-56s60 24 58 42c-1 8-10 14-22 14Z" fill="#E9A450"/><path d="M58 50q-14 20-8 46M86 42q-8 24 0 54M114 46q2 26 10 50" stroke="#C97F30" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M66 48q12-5 22-5" stroke="#FFD794" stroke-width="7" stroke-linecap="round"/><g fill="#fff"><circle cx="72" cy="62" r="3.4"/><circle cx="101" cy="56" r="3.4"/><circle cx="98" cy="76" r="3"/><circle cx="66" cy="80" r="2.6"/></g></g>
+    <g transform="translate(94 0)"><path d="M30 96c-10-26 22-56 58-56s60 24 58 42c-1 8-10 14-22 14Z" fill="#F0B35E"/><path d="M58 50q-14 20-8 46M86 42q-8 24 0 54M114 46q2 26 10 50" stroke="#D08A3A" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M66 48q12-5 22-5" stroke="#FFE0A6" stroke-width="7" stroke-linecap="round"/><g fill="#fff"><circle cx="72" cy="62" r="3.4"/><circle cx="101" cy="56" r="3.4"/><circle cx="98" cy="76" r="3"/></g></g>
+    <g transform="rotate(-5 270 60)"><rect x="232" y="34" width="72" height="50" rx="7" fill="#fff"/><path d="M266 84h6v16h-6z" fill="#8D8880"/><text x="268" y="67" text-anchor="middle" font-family="Jua,sans-serif" font-size="23" fill="#1C1714">소금빵</text></g>
+  </svg>
+
+  <div class="ctl">
+    <button type="button" id="reset" title="처음부터 (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M7 2v4h4"/></svg>처음부터</button>
+    <button type="button" id="full" class="ic" title="전체 화면 (F)" aria-label="전체 화면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <ol class="flow" id="flow" aria-label="시연 흐름"></ol>
+
+  <div id="phone" class="locked">
+    <i></i><i></i><i></i><i></i>
+    <div class="screen">
+      <iframe id="app" title="마케톡 앱" allow="clipboard-write"></iframe>
+      <div id="lock">
+        <div class="date"></div><div class="time"></div>
+        <div class="nts">
+          <div class="nt"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-5 0-8.5 2.6-8.5 6.4V21h17v-.6C20.500 16.600 17 14 12 14Z"/></svg></span><span><b>대행사 담당자</b>이번 달 게시물 4건 모두 올렸습니다.</span><small>어제</small></div>
+          <button type="button" class="nt go" id="go"><img src="/icon-192.png" alt=""><span><b>마케톡</b>요즘 빵집에서 반응 터진 글, 같이 볼까요?</span><small>지금</small></button>
+        </div>
+        <div class="foot" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M8 3h8v3l-2 4v11h-4V10L8 6ZM8 6h8M12 13v2"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M4 8h3.500l1.500-3h6l1.500 3H20v11H4Z"/><circle cx="12" cy="13" r="3.600"/></svg></span></div>
+      </div>
+      <div id="share" role="dialog" aria-label="시연용 공유 화면"><div class="sh"></div></div>
+      <div class="bar" aria-hidden="true"><b></b><svg viewBox="0 0 79 14" fill="currentColor"><rect x="0" y="8.500" width="3.300" height="5" rx="1"/><rect x="5" y="6" width="3.300" height="7.500" rx="1"/><rect x="10" y="3.300" width="3.300" height="10.200" rx="1"/><rect x="15" y=".6" width="3.300" height="12.900" rx="1"/><path d="M33.200 3.300c2.400 0 4.600.9 6.200 2.500l1.200-1.200A10.600 10.600 0 0 0 33.200 1.600c-2.900 0-5.500 1.100-7.400 3L27 5.800a8.900 8.900 0 0 1 6.200-2.500Zm0 3.900c1.300 0 2.500.5 3.400 1.300l1.200-1.200a6.700 6.700 0 0 0-9.200 0l1.200 1.200c.9-.8 2.100-1.300 3.400-1.300Zm0 3.700c-.7 0-1.300.3-1.700.7l1.700 1.800 1.700-1.800c-.4-.4-1-.7-1.700-.7Z"/><rect x="48.500" y=".9" width="25" height="12.300" rx="3.900" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="50.300" y="2.700" width="21.400" height="8.700" rx="2.300"/><path d="M75 5v4.200c.9-.3 1.400-1.100 1.400-2.100S75.900 5.300 75 5Z" opacity=".5"/></svg></div>
+      <div class="isle"></div>
+      <button type="button" class="homebar" id="homebar" title="잠금 화면으로" aria-label="잠금 화면으로"></button>
+    </div>
+  </div>
+  <a class="open" href="/">마케톡 열기</a>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+/* ───────── 이야기: 앱 화면(stepOf)마다 사장님 대사 하나 ───────── */
+const BEATS=[
+  {id:'problem',mood:'worry',say:'대행사에 맡겼는데\n왜 안 됐는지\n모르겠어요.'},
+  {id:'start',mood:'look',say:'마케팅은 모르는데\n저도 할 수 있을까요?'},
+  {id:'explore',mood:'look',say:'다른 빵집에선\n이런 글이 터졌네요?'},
+  {id:'why',mood:'aha',say:'아, 이래서\n반응이 좋았구나!'},
+  {id:'make',mood:'ask',say:'우리 소금빵도\n이렇게 나오네요!'},
+  {id:'edit',mood:'look',say:'제 말투로\n조금만 고칠게요.'},
+  {id:'upload',mood:'cheer',say:'올렸다!\n제가 직접 했어요.'},
+  {id:'result',mood:'cheer',say:'다음엔 뭘 올릴지\n이제 알겠어요.'}];
+const FLOW=[['탐색','explore','why'],['만들기','make','edit'],['올리기','upload'],['다음 글','result']];
+let beat=-1;
+$('#flow').innerHTML=FLOW.map(f=>`<li><button type="button" data-b="${f[1]}">${f[0]}</button></li>`).join('');
+function setBeat(i){
+  i=Math.max(0,Math.min(BEATS.length-1,i));if(i===beat)return;beat=i;const b=BEATS[i],s=$('#say');
+  document.body.dataset.mood=b.mood;s.firstElementChild.innerText=b.say;
+  s.classList.remove('in');document.body.classList.remove('hop');void s.offsetWidth;s.classList.add('in');if(b.mood==='cheer'||b.mood==='aha')document.body.classList.add('hop');
+  $('#flow').querySelectorAll('button').forEach((x,k)=>FLOW[k].includes(b.id)?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current'));
+}
+const toBeat=id=>{const i=BEATS.findIndex(b=>b.id===id);if(i>=0)setBeat(i)};
+$('#flow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)toBeat(b.dataset.b)});
+let lastStep='start';
+/* 앱의 지금 화면을 읽는다: 첫 화면 → 탐색 → 터진 이유 → 초안 → 고친 초안 → 내 성과 */
+function stepOf(d){
+  const shown=q=>{const e=d.querySelector(q);return !!e&&!e.hidden};
+  if(shown('#onb'))return 'start';
+  if(shown('#ref'))return 'why';
+  const t=d.querySelector('#main')?.dataset.tab;
+  if(t==='find')return 'explore';
+  if(t==='mine')return 'result';
+  const items=[...d.querySelectorAll('#feed>*')],draft=x=>!!x.querySelector('.cn-track'),k=items.findLastIndex(draft);
+  if(t!=='make'||k<0)return '';
+  const ask=items.slice(0,k).findLast(x=>x.querySelector('.me')),say=ask?.querySelector('.me').textContent||'';
+  const fresh=ask?.querySelector('.me-r')||/이런 느낌|살려|하나 더 만들|새\s*글|다른 글|(글|게시물|포스트|카드뉴스).*(만들|써)/.test(say);
+  return ask&&!fresh&&items.slice(0,k).some(draft)?'edit':'make';
+}
+function follow(d){
+  let t=0,seen='start';
+  const sync=()=>{t=0;const s=stepOf(d);if(s&&s!==seen){seen=lastStep=s;if(!locked())toBeat(s)}};
+  new d.defaultView.MutationObserver(()=>{t=t||setTimeout(sync,80)}).observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','data-tab']});
+  sync();
+}
+
+/* ───────── 아이폰 ───────── */
+const app=$('#app'),phone=$('#phone'),locked=()=>phone.classList.contains('locked');
+function lock(on){phone.classList.toggle('locked',on);if(on){closeShare();setBeat(0)}else{toBeat(lastStep)}}
+$('#lock').addEventListener('click',()=>lock(false));
+$('#homebar').addEventListener('click',()=>lock(!locked()));
+function tick(){const d=new Date(),t=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;$('.bar b').textContent=t;$('#lock .time').textContent=t;$('#lock .date').textContent=d.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})}
+tick();setInterval(tick,5000);
+
+function reset(){
+  closeShare();lastStep='start';lock(true);
+  try{Object.keys(localStorage).filter(k=>k.startsWith('marketok')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  app.contentWindow.location.replace('/?demo&t='+Date.now());
+}
+$('#reset').addEventListener('click',()=>{reset();$('#reset').blur()});
+$('#full').addEventListener('click',full);
+function full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})}
+function keys(e){
+  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable)return;
+  const k=e.key.toLowerCase();
+  if(k==='arrowright')setBeat(beat+1);else if(k==='arrowleft')setBeat(beat-1);else if(e.code==='KeyR')reset();else if(e.code==='KeyF')full();else return;
+  e.preventDefault();
+}
+addEventListener('keydown',keys);
+
+/* 사장님 눈이 누르는 곳을 따라간다 */
+function look(x,y){const r=$('#owner').getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height*.4),d=Math.hypot(dx,dy)||1,m=Math.min(1,d/260);$('#eyes').style.transform=`translate(${dx/d*7*m}px,${dy/d*5*m}px)`}
+addEventListener('pointermove',e=>look(e.clientX,e.clientY));
+
+/* 앱이 뜰 때마다: 상태바 여백, 공유 화면, 단축키를 끼워 넣는다 (같은 주소라서 가능) */
+let copied='';
+app.addEventListener('load',()=>{
+  const w=app.contentWindow,d=app.contentDocument;if(!d||w.location.href==='about:blank')return;
+  const st=d.createElement('style');st.textContent=':root{--st:59px!important;--sb:34px!important}*{scrollbar-width:none}::-webkit-scrollbar{display:none}[data-ob=install],#inst{display:none!important}';d.head.appendChild(st);
+  const put=(o,k,v)=>{try{Object.defineProperty(o,k,{value:v,configurable:true})}catch(e){}};
+  put(w.navigator,'canShare',()=>true);put(w.navigator,'share',openShare);
+  const mm=w.matchMedia.bind(w);put(w,'matchMedia',q=>/pointer:\s*coarse/.test(q)?{matches:true,media:q,addEventListener(){},removeEventListener(){}}:mm(q)); // 데스크톱에서도 휴대폰처럼 공유한다
+  follow(d);
+  const c=w.navigator.clipboard;if(c&&c.writeText){const old=c.writeText.bind(c);put(c,'writeText',t=>{copied=String(t);return old(t).catch(()=>{})})}
+  w.addEventListener('keydown',keys);
+  w.addEventListener('pointermove',e=>{const r=app.getBoundingClientRect(),s=r.width/402;look(r.left+e.clientX*s,r.top+e.clientY*s)});
+});
+
+/* ───────── 시연용 공유 화면 ───────── */
+let pend=null,urls=[];
+const X='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12"/></svg>';
+function openShare(data={}){
+  closeShare();
+  urls=[...(data.files||[])].filter(f=>/^image\//.test(f.type)).map(f=>URL.createObjectURL(f));
+  const n=urls.length,cap=data.text||copied||'',sh=$('#share .sh');sh.className='sh';
+  sh.innerHTML=`<div class="p1"><div class="sh-top">${n?`<span class="th" style="background-image:url(${urls[0]})"></span>`:''}<div><b>${n?`사진 ${n}장`:'게시물 문구'}</b><small>어디로 보낼까요?</small></div><button type="button" class="sh-x" data-x="1" aria-label="닫기">${X}</button></div>
+  <div class="apps"><button type="button" data-ig="1"><em style="background:linear-gradient(40deg,#FFB13C,#F0416C 48%,#8B3BE0)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M16.800 7.200v.01"/></svg></em>Instagram</button><span><em style="background:#34C759"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c5 0 8.500 3 8.500 7s-3.500 7-8.500 7c-1 0-2-.1-2.900-.4L5 20l.900-3.900C4.400 14.800 3.500 13 3.500 11c0-4 3.500-7 8.500-7Z"/></svg></em>메시지</span><span><em style="background:#8E8E93"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M4 20h16"/></svg></em>저장</span></div></div>
+  <div class="post"><h2>새 게시물</h2>${n?`<div class="strip">${urls.map(u=>`<div style="background-image:url(${u})"></div>`).join('')}</div>`:''}<p class="cap"></p><button type="button" class="up" data-up="1">공유하기</button><p class="note">시연용 화면이에요. 실제로 올라가지는 않아요.</p></div>`;
+  sh.querySelector('.cap').textContent=cap;
+  void sh.offsetWidth;$('#share').classList.add('on');
+  return new Promise((ok,no)=>{pend={ok,no}});
+}
+function closeShare(done){
+  $('#share').classList.remove('on');
+  if(pend){const p=pend;pend=null;done?p.ok():p.no(new DOMException('공유를 취소했어요','AbortError'))}
+  const u=urls;urls=[];setTimeout(()=>u.forEach(x=>URL.revokeObjectURL(x)),600);
+}
+$('#share').addEventListener('click',e=>{
+  if(e.target.id==='share'||e.target.closest('[data-x]'))return closeShare();
+  if(e.target.closest('[data-ig]'))$('#share .sh').classList.add('p2');
+  const up=e.target.closest('[data-up]');if(up&&!up.disabled){up.disabled=true;up.textContent='올리는 중…';setTimeout(()=>{closeShare(true);toBeat('upload')},1100)}
+});
+
+/* ───────── 무대 크기 ───────── */
+const fit=()=>document.documentElement.style.setProperty('--k',Math.min(innerWidth/1600,innerHeight/900));
+addEventListener('resize',fit);fit();
+setBeat(0);
+if(innerWidth>760)reset();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script>
+</body>
+</html>
