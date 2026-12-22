@@ -118,7 +118,7 @@ h1,h2,h3,h4,p{margin:0}
 .aib{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;background:var(--blue-t);color:var(--blue-ink);font:700 12px var(--f);vertical-align:2px;margin-left:6px}
 /* header (floats over content, iOS scroll-edge blur) */
 #top{position:absolute;top:0;left:0;right:0;z-index:20;height:var(--hh);padding:var(--st) max(14px,calc((100% - var(--col))/2 + 14px)) 0 max(16px,calc((100% - var(--col))/2 + 16px));display:flex;align-items:center;gap:8px}
-#top::before{content:"";position:absolute;inset:0 0 -22px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(250,247,244,.95),rgba(250,247,244,.8) 60%,rgba(250,247,244,0));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(to bottom,#000 60%,transparent);mask-image:linear-gradient(to bottom,#000 60%,transparent)}
+#top::before{content:"";position:absolute;inset:0 0 -16px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(250,247,244,.97),rgba(250,247,244,.95) calc(100% - 26px),rgba(250,247,244,0));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 24px),transparent)}
 .brand{display:flex;align-items:center;gap:8px;font:25px/1 var(--fd);color:var(--brand);margin-right:auto}
 .brand .masc{width:32px}
 .who{display:flex;align-items:center;gap:9px;margin-right:auto;overflow:hidden}
@@ -588,7 +588,7 @@ a.btn{text-decoration:none}
 .bd-w{position:absolute;left:0;top:0;transform-origin:0 0}
 .bd-o{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .bd-top{position:absolute;z-index:4;left:0;right:0;top:0;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:11px;align-items:center;padding:calc(var(--st) + 6px) 14px 8px}
-.bd-top::before{content:"";position:absolute;inset:0 0 -18px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(250,247,244,.96),rgba(250,247,244,.82) 62%,rgba(250,247,244,0));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(to bottom,#000 66%,transparent);mask-image:linear-gradient(to bottom,#000 66%,transparent)}
+.bd-top::before{content:"";position:absolute;inset:0 0 -16px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(250,247,244,.97),rgba(250,247,244,.95) calc(100% - 26px),rgba(250,247,244,0));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 24px),transparent)}
 .bd-top b{display:block;font:700 16.5px/1.25 var(--f);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bd-top small{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
 .bd-top .dot{animation:dot 1.6s infinite}
@@ -684,7 +684,8 @@ a.btn{text-decoration:none}
 .igc-h small{display:block;font-weight:500;font-size:12.5px;color:var(--ink2)}
 .igc-t{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .igc-t::-webkit-scrollbar{display:none}
-.igc-t img{flex:none;width:100%;max-height:44vh;object-fit:cover;aspect-ratio:4/5;scroll-snap-align:center;display:block}
+.igc-t img{flex:none;width:clamp(170px,calc((86dvh - .86*var(--sb) - var(--rest,286px))*.8),100%);aspect-ratio:4/5;scroll-snap-align:center;display:block}
+.igc.two{--rest:352px}
 .igc-b{display:flex;gap:14px;padding:11px 14px 0;color:var(--ink)}
 .igc-b .ic{width:24px;height:24px}.igc-b .ic:last-child{margin-left:auto}
 .igc p{margin:7px 14px 14px;padding:0;font-size:14px;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -1396,7 +1397,7 @@ function saveFiles(v){v.files.forEach((f,i)=>setTimeout(()=>{const a=document.cr
 function posted(ig,d=S.d,v=PREP.v,blog){
   const th=v?.thumb||'';S.posts.unshift({id:'p'+Date.now(),t:d.slides[0].t,slides:d.slides,kind:d.kind,why:d.use,tpl:d.tpl,art:d.art,pal:d.pal,th,at:Date.now(),s:null,...(ig?{ig}:{})});
   S.fresh=S.posts[0].id;save();SFX.win();confetti();beat('posted');if(!ig||!v){closeSheet();return go('mine')}
-  LAST={ig:ig.url,blog:blog?.url,html:`<h3>${blog?'인스타와 블로그':'인스타'}에 올라갔어요</h3><div class="igc"><div class="igc-h"><i>${esc(NAME().slice(0,1))}</i><span>${esc(IG.name)}<small>방금 전</small></span></div><div class="igc-t">${v.urls.map((u,i)=>`<img src="${u}" alt="${i+1}장">`).join('')}</div><p><b>${esc(IG.name)}</b> ${esc(d.caption)}</p></div>${ig.url||blog?.url?'<div class="a-row">':''}${ig.url?`<button class="btn ghost" data-up="see-ig">${I('camera')}<span>인스타 보기</span></button>`:''}${blog?.url?`<button class="btn ghost" data-up="see-blog">${I('book')}<span>블로그 보기</span></button>`:''}${ig.url||blog?.url?'</div>':''}<button class="btn wide" data-up="mine">${I('chart')}<span>내 성과 보러 가기</span></button>`};
+  LAST={ig:ig.url,blog:blog?.url,html:`<h3>${blog?'인스타와 블로그':'인스타'}에 올라갔어요</h3><div class="igc${ig.url||blog?.url?' two':''}"><div class="igc-h"><i>${esc(NAME().slice(0,1))}</i><span>${esc(IG.name)}<small>방금 전</small></span></div><div class="igc-t">${v.urls.map((u,i)=>`<img src="${u}" alt="${i+1}장">`).join('')}</div><p><b>${esc(IG.name)}</b> ${esc(d.caption)}</p></div>${ig.url||blog?.url?'<div class="a-row">':''}${ig.url?`<button class="btn ghost" data-up="see-ig">${I('camera')}<span>인스타 보기</span></button>`:''}${blog?.url?`<button class="btn ghost" data-up="see-blog">${I('book')}<span>블로그 보기</span></button>`:''}${ig.url||blog?.url?'</div>':''}<button class="btn wide" data-up="mine">${I('chart')}<span>내 성과 보러 가기</span></button>`};
   openSheet(LAST.html);
 }
 
