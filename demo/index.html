@@ -33,7 +33,12 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #stage>*{position:absolute}
 
 /* 벽 */
-.sign{left:70px;top:58px;display:flex;align-items:center;gap:14px;font:400 40px/1 var(--fd);color:var(--green)}
+/* 마케톡 캐릭터: 누르면 실제 서비스로 */
+.home{position:absolute;z-index:5;left:60px;top:44px;height:74px;padding:0 24px 0 8px;display:flex;align-items:center;gap:10px;border-radius:99px;background:#fff;box-shadow:0 6px 0 rgba(31,107,80,.16);font:400 32px/1 var(--fd);color:#E4561A;text-decoration:none;transition:transform .15s}
+.home img{width:58px;height:58px;border-radius:50%}
+.home:hover{transform:translateY(-3px)}.home:active{transform:translateY(2px)}
+.home:focus-visible{outline:4px solid #3478F6;outline-offset:3px}
+.sign{left:292px;top:58px;display:flex;align-items:center;gap:14px;font:400 40px/1 var(--fd);color:var(--green)}
 .sign svg{width:46px;height:46px}
 .shelf{left:44px;top:176px;width:330px;height:190px}
 
@@ -140,11 +145,27 @@ background:#0B0B0C;box-shadow:inset 0 0 0 1.5px #2b2a29,inset 0 0 0 4px #A9A39A,
 #touch.tap::after{animation:tap .5s ease-out}
 @keyframes tap{0%{opacity:1;transform:scale(.7)}100%{opacity:0;transform:scale(1.7)}}
 
-/* 좁은 화면(휴대폰)에서는 폰 속 폰 대신 앱으로 보낸다 */
+/* 세로로 긴 창: 사장님은 왼쪽, 아이폰은 오른쪽 그대로 두고 소품만 덜어서 폰을 키운다 */
+.slim #stage{width:980px}
+/* 위쪽은 말풍선 자리라 아래 버튼 줄에 둔다 */
+.slim .home{left:290px;top:auto;bottom:22px;height:58px;font-size:26px}.slim .home img{width:48px;height:48px}
+.slim .sign,.slim .shelf,.slim .board{display:none}
+.slim #phone{left:546px}
+.slim #owner{left:18px;width:450px;height:480px}
+.slim #say{left:52px;top:auto;bottom:672px;width:430px}
+.slim #say::after{left:120px}
+.slim .tray{left:352px;bottom:131px;width:178px;height:76px}
+.slim .flow{left:22px;bottom:88px;gap:2px}
+.slim .flow button{height:46px;padding:0 15px;font-size:22px;line-height:46px}
+.slim .flow li+li::before{width:8px;height:8px;margin:0 7px 0 2px}
+.slim .ctl{left:30px;bottom:24px}
+
+/* 휴대폰에서는 폰 속 폰 대신 앱으로 보낸다 (JS의 SMALL과 같은 조건) */
 .open{display:none}
-@media (max-width:760px){
+@media (max-width:760px) and (pointer:coarse),(max-width:420px){
   body{overflow:auto;background:var(--wall)}
   #stage{position:relative;left:0;width:auto;height:100%;min-height:560px;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden}
+  .home{left:16px;top:16px;height:54px;font-size:23px}.home img{width:42px;height:42px}
   #phone,.sign,.shelf,.board,.tray,.flow,.ctl{display:none}
   #say{position:relative;order:-1;left:0;top:0;width:calc(100% - 48px);max-width:360px;font-size:27px;margin-bottom:26px;min-height:0}
   #owner{position:relative;left:0;bottom:0;width:min(82vw,360px);height:auto;margin-bottom:94px}
@@ -157,6 +178,7 @@ background:#0B0B0C;box-shadow:inset 0 0 0 1.5px #2b2a29,inset 0 0 0 4px #A9A39A,
 <body data-mood="worry">
 <div class="counter"></div>
 <main id="stage">
+  <a class="home" href="/" aria-label="마케톡 서비스로 가기"><img src="/icon-192.png" alt="">마케톡</a>
   <div class="sign"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M30 4a20 20 0 1 0 12 27A17 17 0 0 1 30 4Z" fill="#FFC94D"/></svg>달빛베이커리</div>
 
   <svg class="shelf" viewBox="0 0 330 190" aria-hidden="true">
@@ -272,6 +294,7 @@ const $=s=>document.querySelector(s);
 /* ───────── 이야기: 앱 화면(stepOf)마다 사장님 대사 하나 ───────── */
 const BEATS=[
   {id:'problem',mood:'worry',say:'대행사에 맡겼는데\n왜 안 됐는지\n모르겠어요.'},
+  {id:'start',mood:'look',say:'마케팅은 모르는데\n저도 할 수 있을까요?'},
   {id:'feed',mood:'look',say:'다른 빵집에선\n이런 글이 터졌네요?'},
   {id:'learn',mood:'look',say:'음, 나라면\n어디서 멈출까?'},
   {id:'wrong',mood:'worry',say:'어, 저는 늘\n이렇게 올렸는데요.'},
@@ -279,15 +302,20 @@ const BEATS=[
   {id:'build',mood:'look',say:'우와, 여럿이\n한꺼번에 만드네요.'},
   {id:'ask',mood:'ask',say:'그건 제가\n제일 잘 알죠!'},
   {id:'together',mood:'aha',say:'어, 제 대답이\n첫 줄이 됐어요!'},
+  {id:'made',mood:'aha',say:'와, 진짜\n우리 가게 글이네요!'},
   {id:'edit',mood:'ask',say:'고치고 싶은 건\n말로 하면 되죠?'},
-  {id:'edited',mood:'aha',say:'말만 했는데\n바로 고쳐졌어요!'},
-  {id:'ready',mood:'look',say:'이제 인스타에\n올려 볼게요.'},
+  {id:'editing',mood:'look',say:'말만 했는데\n알아서들 고치네요.'},
+  {id:'edited',mood:'aha',say:'딱 제가\n말한 대로예요!'},
+  {id:'ready',mood:'look',say:'이제 인스타랑 블로그에\n올려 볼게요.'},
   {id:'posted',mood:'cheer',say:'올렸다!\n제가 직접 했어요.'},
+  {id:'num',mood:'look',say:'며칠 지났으니까\n반응을 볼까요?'},
   {id:'result',mood:'aha',say:'저장이 이렇게나\n많이 됐어요?'},
   {id:'quiet',mood:'look',say:'그럼 대행사 글은\n왜 조용했을까요?'},
+  {id:'found',mood:'aha',say:'멈춰서 볼 이유가\n하나도 없었네요.'},
+  {id:'fixed',mood:'look',say:'빠진 걸 넣어서\n제가 살려 볼게요.'},
   {id:'end',mood:'cheer',say:'맡길 땐 몰랐는데\n같이 해 보니까\n알겠어요.'}];
 // [이름, 눌렀을 때 갈 대사, 같은 단계인 대사…]
-const FLOW=[['탐색','feed'],['배우기','learned','learn','wrong'],['만들기','build','ask','together','edit','edited'],['올리기','ready','posted'],['성과','result','quiet','end']];
+const FLOW=[['탐색','feed','start'],['배우기','learned','learn','wrong'],['만들기','build','ask','together','made','edit','editing','edited'],['올리기','ready','posted'],['성과','result','num','quiet','found','fixed','end']];
 let beat=-1;
 $('#flow').innerHTML=FLOW.map(f=>`<li><button type="button" data-b="${f[1]}">${f[0]}</button></li>`).join('');
 function setBeat(i){
@@ -298,7 +326,7 @@ function setBeat(i){
 }
 const toBeat=id=>{const i=BEATS.findIndex(b=>b.id===id);if(i>=0)setBeat(i)};
 $('#flow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)toBeat(b.dataset.b)});
-let lastStep='feed';
+let lastStep='start';
 /* 앱이 body에 적어 두는 지금 단계(data-beat)와 상태바 색(data-bar)을 따라간다 */
 function follow(d){
   const sync=()=>{const b=d.body.dataset.beat;const v=d.body.dataset.bar;phone.classList.toggle('light',v==='light');phone.classList.toggle('mid',v==='mid');if(b&&b!==lastStep){lastStep=b;if(!locked())toBeat(b)}};
@@ -313,10 +341,9 @@ $('#homebar').addEventListener('click',()=>lock(!locked()));
 function tick(){const d=new Date(),t=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;$('.bar b').textContent=t;$('#lock .time').textContent=t;$('#lock .date').textContent=d.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})}
 tick();setInterval(tick,5000);
 
-const LIVE=new URLSearchParams(location.search).has('live'); // 붙이면 실제 인스타 계정에 올린다
 function reset(){
-  lastStep='feed';lock(true);
-  app.contentWindow.location.replace('/demo/app.html?'+(LIVE?'live&':'')+'t='+Date.now());
+  lastStep='start';lock(true);
+  app.contentWindow.location.replace('/demo/app.html?t='+Date.now());
 }
 $('#reset').addEventListener('click',()=>{reset();$('#reset').blur()});
 $('#full').addEventListener('click',full);
@@ -386,10 +413,12 @@ app.addEventListener('load',()=>{
 });
 
 /* ───────── 무대 크기 ───────── */
-const fit=()=>document.documentElement.style.setProperty('--k',Math.min(innerWidth/1600,innerHeight/900));
+const SMALL=matchMedia('(max-width:760px) and (pointer:coarse),(max-width:420px)');
+const fit=()=>{const slim=!SMALL.matches&&innerWidth/innerHeight<1.42;document.body.classList.toggle('slim',slim);document.documentElement.style.setProperty('--k',Math.min(innerWidth/(slim?980:1600),innerHeight/900))};
 addEventListener('resize',fit);fit();
 setBeat(0);
-if(innerWidth>760)reset();
+if(!SMALL.matches)reset();
+SMALL.addEventListener('change',()=>{fit();if(!SMALL.matches&&app.contentWindow.location.href==='about:blank')reset()}); // 좁게 열었다가 넓혀도 앱이 뜬다
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script>
 </body>
