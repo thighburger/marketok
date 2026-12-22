@@ -1179,12 +1179,12 @@ async function userSays(text){
   await hello();
 }
 async function hello(){await bot('터진 글을 하나 고르면, 같은 느낌으로 우리 가게 글을 만들어 드려요.',Col({RefPicks:{ids:topRefs(3)}},Row(Btn('탐색에서 더 보기','goto',{tab:'find'},{style:'ghost',icon:'search'}))))}
-const QUICK_EDIT=[{t:'가격 3,800원 넣어줘',ic:'pen',cafe:1},{t:'제목은 짧게, 색은 따뜻하게',ic:'palette'},{t:'글씨 더 크게',ic:'eye'},{t:'첫 줄 바꿔줘',ic:'refresh'},{t:'더 짧게',ic:'scissors'},{t:'질문으로 끝내줘',ic:'chat'},{t:'저장하게 끝내줘',ic:'bookmark'},{t:'다정하게 써줘',ic:'smile'}];
+const QUICK_EDIT=[{t:'가격 3,800원 넣어줘',ic:'pen',cafe:1,did:d=>/3,800/.test(d.price||'')},{t:'제목은 짧게, 색은 따뜻하게',ic:'palette',did:d=>d.tone==='warm'},{t:'글씨 더 크게',ic:'eye'},{t:'첫 줄 바꿔줘',ic:'refresh'},{t:'더 짧게',ic:'scissors'},{t:'질문으로 끝내줘',ic:'chat'},{t:'저장하게 끝내줘',ic:'bookmark'},{t:'다정하게 써줘',ic:'smile'}];
 const QUICK_NEW=[{t:'이번 주 뭐 올리지?',ic:'bulb'},{t:'만드는 과정 글 써줘',ic:'camera'},{t:'손님에게 묻는 글 써줘',ic:'chat'},{t:'우리 가게 이야기 글 써줘',ic:'smile'}];
 // 지금 글에 있는 시간으로 고치기 예시를 보여준다
 function editHint(d){const m=d.slides[0].t.match(/(새벽|아침|오전|점심|오후|저녁|밤) ?\d{1,2}시/);return m?`${m[0]} 말고 ${m[1]==='오전'?'오후 2시로':'오전 11시로'}`:'3장으로 줄여줘'}
-let QS=[];
-function renderQuick(){$('#msg-in').placeholder=S.d?editHint(S.d):'어떤 글을 만들까요?';QS=S.d?[...(S.hist.length?[{t:'되돌리기',ic:'chevL'}]:[]),...QUICK_EDIT.filter(q=>!q.cafe||isDemo())]:QUICK_NEW;$('#quick').innerHTML=QS.map((q,i)=>`<button type="button" class="qchip" data-q="${i}">${I(q.ic)}${esc(q.t)}</button>`).join('')}
+let QS=[]; // 이미 한 부탁은 맨 뒤로 보내서, 다음에 누를 것이 바로 보인다
+function renderQuick(){$('#msg-in').placeholder=S.d?editHint(S.d):'어떤 글을 만들까요?';QS=S.d?[...(S.hist.length?[{t:'되돌리기',ic:'chevL'}]:[]),...QUICK_EDIT.filter(q=>!q.cafe||isDemo()).sort((a,b)=>!!a.did?.(S.d)-!!b.did?.(S.d))]:QUICK_NEW;$('#quick').innerHTML=QS.map((q,i)=>`<button type="button" class="qchip" data-q="${i}">${I(q.ic)}${esc(q.t)}</button>`).join('')}
 
 function act(m,a){
   if(!a)return;const c=a.context||{};
