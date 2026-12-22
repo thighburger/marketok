@@ -1186,19 +1186,29 @@ function igPost(m,el){
   igPhIn.value='';
   igPhIn.onchange=async()=>{
     const file=igPhIn.files[0];igPhIn.value='';if(!file)return;
-    const key=localStorage.getItem('igkey')||'';
-    const cap=fullText(S.post.caption?S.post:{caption:'',tags:[]});
-    if(!confirm(`이 사진과 문구로 인스타그램에 바로 게시할까요?\n\n${cap.slice(0,300)}`))return;
-    if(el)el.disabled=true;
     const u=URL.createObjectURL(file);
-    try{
+    await igSend(m,el,'이 사진과',async()=>{
       const img=new Image();img.src=u;await img.decode();
       const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
       const r=Math.min(1.91,Math.max(.8,iw/ih));
       let sw=iw,sh=ih;if(sw/sh>r)sw=sh*r;else sh=sw/r;
       const c=document.createElement('canvas');c.width=1080;c.height=Math.round(1080/r);
       c.getContext('2d').drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,c.width,c.height);
+      return c;
+    });
+    URL.revokeObjectURL(u);
+  };
+  igPhIn.click();
+}
+// what('이 사진과'|'이 카드와')과 1080px 캔버스를 받아 확인 후 /api/ig로 게시
+async function igSend(m,el,what,draw){
+    const key=localStorage.getItem('igkey')||'';
+    const cap=fullText(S.post.caption?S.post:{caption:'',tags:[]});
+    if(!confirm(`${what} 문구로 인스타그램에 바로 게시할까요?\n\n${cap.slice(0,300)}`))return;
+    if(el)el.disabled=true;
+    try{
       toast('인스타그램에 올리는 중…');
+      const c=await draw();
       const res=await fetch('/api/ig',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,caption:cap,image:c.toDataURL('image/jpeg',.82)})});
       const j=await res.json().catch(()=>({error:'서버 응답을 못 읽었어요'}));
       if(res.status===401)localStorage.removeItem('igkey');
@@ -1207,9 +1217,7 @@ function igPost(m,el){
       if(j.permalink)window.open(j.permalink,'_blank');
       if(!m.done)act(m,{name:'posted'},'인스타에 올렸어요',el);
     }catch(e){toast(esc(e?.message||'인스타 게시에 실패했어요'))}
-    finally{URL.revokeObjectURL(u);if(el)el.disabled=false}
-  };
-  igPhIn.click();
+    finally{if(el)el.disabled=false}
 }
 // 블로그 바로 올리기: 카드에 보이는 글 → /api/blog → Blogger 발행. next=true(체크리스트)일 때만 다음 단계로
 async function blogPost(m,el,{blog,next}){
@@ -1344,7 +1352,7 @@ function reSurface(m){const el=feed.querySelector(`.surface[data-sid="${m.sid}"]
 const resolve=(c,m)=>Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v&&typeof v==='object'&&'path' in v?(m.dm[v.path]??[]):v]));
 function optDict(map){const d={};Object.values(map).forEach(c=>{const t=Object.keys(c)[0],p=c[t];(p.options||[]).forEach(o=>d[o.value??L(o.label)]=L(o.label));(t==='ScoreList'?p.items:[]).forEach(o=>d[o.id]=o.name)});return d}
 const pending=()=>[...S.chat].reverse().find(x=>x.who==='agent'&&x.wait&&!x.done);
-async function saveCardPng(m,el){
+async function cardCanvas(el,count=true){
   const sEl=el&&el.closest?el.closest('.surface'):null;
   let idx=0;
   const cntEl=sEl&&sEl.querySelector('.cn-cnt');
@@ -1369,7 +1377,7 @@ async function saveCardPng(m,el){
   ctx.beginPath();ctx.roundRect(64,64,Math.min(460,ctx.measureText(NAME()).width*3.2+72),56,28);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='700 28px Pretendard, sans-serif';ctx.fillText(NAME(),96,102);
   ctx.textAlign='right';ctx.font='600 26px Pretendard, sans-serif';ctx.fillStyle='rgba(255,255,255,0.85)';
-  ctx.fillText(`${idx+1} / ${slides.length}`,W-64,102);ctx.textAlign='left';
+  if(count)ctx.fillText(`${idx+1} / ${slides.length}`,W-64,102);ctx.textAlign='left';
   const wrap=(text,maxW)=>{
     const words=String(text||'').split(/\s+/),lines=[];let line='';
     for(const w of words){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}
@@ -1386,6 +1394,10 @@ async function saveCardPng(m,el){
     y+=10;ctx.font='500 34px Pretendard, sans-serif';ctx.fillStyle='rgba(255,255,255,0.9)';
     bLines.forEach(ln=>{ctx.fillText(ln,64,y);y+=48});
   }
+  return {c,idx};
+}
+async function saveCardPng(m,el){
+  const {c,idx}=await cardCanvas(el);
   const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=`${NAME()}-카드-${idx+1}.png`;
   document.body.appendChild(a);a.click();a.remove();
   toast(`${I('check')} 카드 이미지를 PNG로 저장했어요`);
@@ -1396,6 +1408,7 @@ function act(m,a,label,el,srcId){
   if(a.name==='copy')return copyText(String(ctx.text||''));
   if(a.name==='goto')return go(ctx.tab);
   if(a.name==='igpost')return igPost(m,el);
+  if(a.name==='igcard')return igSend(m,el,'이 카드와',async()=>(await cardCanvas(el,false)).c);
   if(a.name==='blogpost')return blogPost(m,el,ctx);
   if(a.name==='savecard')return saveCardPng(m,el);
   if(a.name==='share')return sharePost();
@@ -1695,7 +1708,7 @@ const AG={
       Q(()=>AG.mem_ans({sel:[val],q,key,label}));
     };
   },
-  async checklist(){const p=S.persona||buildPersona(),isBlog=S.post.fmt==='blog';await bot('올리기 전에 이것만 체크해요. 하나씩 눌러보세요.',Col({Checklist:{items:CHECKS,path:'/ck'}},Card(T(`추천 업로드 시간 · ${BEST[S.ans.when]||'화·목 오후 6시'}`,'h3'),T(`${p.name} 님이 ${MO()}에 휴대폰을 보는 시간이에요.`,'caption')),Card(T('바로 올리러 가기','h3'),T(isBlog?'연결된 블로그에 바로 발행돼요. 네이버 블로그는 글을 복사해 붙여넣으세요.':'사진을 고르면 인스타에 자동 게시돼요. 직접 올리거나 다른 채널은 문구 복사 후 열려요.','caption'),...(isBlog?[Btn('블로그에 바로 올리기','blogpost',{blog:S.post.blog,next:true},{keep:true,icon:'send'}),Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'ghost',icon:'pen'})]:[Btn('사진 골라 인스타 자동 게시','igpost',{},{keep:true,icon:'camera'})]),Row(...(S.channels||[]).filter(id=>id!==(isBlog?'blog':'insta')).map(id=>Btn(`${chName(id)} 열기`,'open',{ch:id},{keep:true,style:'ghost',icon:'arrowR'})),isBlog?Btn('사진 골라 인스타 자동 게시','igpost',{},{keep:true,style:'ghost',icon:'camera'}):Btn('인스타 직접 열기','open',{ch:'insta'},{keep:true,style:'ghost',icon:'arrowR'}),Btn('공유하기','share',{},{keep:true,style:'ghost',icon:'send'}))),Btn('다 올렸어요!','posted',{},{needs:'/ck',icon:'send'})))},
+  async checklist(){const p=S.persona||buildPersona(),isBlog=S.post.fmt==='blog';await bot('올리기 전에 이것만 체크해요. 하나씩 눌러보세요.',Col({Checklist:{items:CHECKS,path:'/ck'}},Card(T(`추천 업로드 시간 · ${BEST[S.ans.when]||'화·목 오후 6시'}`,'h3'),T(`${p.name} 님이 ${MO()}에 휴대폰을 보는 시간이에요.`,'caption')),Card(T('바로 올리러 가기','h3'),T(isBlog?'연결된 블로그에 바로 발행돼요. 네이버 블로그는 글을 복사해 붙여넣으세요.':'만든 카드 첫 장이 인스타에 바로 올라가요. 내 사진을 골라 올릴 수도 있어요. 직접 올리거나 다른 채널은 문구 복사 후 열려요.','caption'),...(isBlog?[Btn('블로그에 바로 올리기','blogpost',{blog:S.post.blog,next:true},{keep:true,icon:'send'}),Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'ghost',icon:'pen'})]:[Btn('카드로 인스타에 바로 올리기','igcard',{},{keep:true,icon:'send'}),Btn('사진 골라 인스타 자동 게시','igpost',{},{keep:true,style:'ghost',icon:'camera'})]),Row(...(S.channels||[]).filter(id=>id!==(isBlog?'blog':'insta')).map(id=>Btn(`${chName(id)} 열기`,'open',{ch:id},{keep:true,style:'ghost',icon:'arrowR'})),isBlog?Btn('사진 골라 인스타 자동 게시','igpost',{},{keep:true,style:'ghost',icon:'camera'}):Btn('인스타 직접 열기','open',{ch:'insta'},{keep:true,style:'ghost',icon:'arrowR'}),Btn('공유하기','share',{},{keep:true,style:'ghost',icon:'send'}))),Btn('다 올렸어요!','posted',{},{needs:'/ck',icon:'send'})))},
   async posted(c,m,el){if(!S.miles.includes('posted'))gain(20,el);mile('posted');learnC('story');badge('first_post');await bot('첫 게시물 발행! 사실 이게 제일 어려운 거예요.');await stageDone(2);await AG.m_intro()},
   async m_intro(){await bot('4단계! 일주일이 지났다고 치고, 성과를 같이 읽어볼게요.',Col(T('예시 데이터예요. 실제 서비스에서는 계정을 연결해 내 숫자를 불러와요.','caption'),{KPIs:{items:KPI}},Card({Bars:{title:'요일별 도달 (몇 명이 봤나)',items:DAYS,hi:[1,3],note:'게시물을 올린 화·목에 도달이 높았어요.'}}),Btn('그래서 잘한 거예요?','m_what',{},{icon:'search'})))},
   async m_what(){await bot('숫자는 많지만, 딱 3층만 보면 돼요.',LESSON.funnel)},
