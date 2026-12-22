@@ -1766,10 +1766,12 @@ function clean(n,d=0){
   if(t==='Button'){const lb=s(p.label,28);return lb?{Button:{label:lb,action:{name:'reply',context:{text:s(p.action?.context?.text||lb,80)}},style:'ghost'}}:null}
   return null;
 }
+// 자유대화에 넘길 저장된 가게 정보. 카드뉴스(genPost)와 같은 memFactsList()를 쓴다
+function memBlock(){const f=memFactsList();return f.length?`\n저장된 가게 정보 (사장님이 직접 입력한 사실):\n${f.map(x=>`- ${x.label}: ${x.value}`).join('\n')}`:'\n저장된 가게 정보: 아직 없음'}
 function ctxLine(){const p=S.persona;return `업종: ${TY().label} / 가게 이름: ${NAME()} / 대표 손님: ${p?`${p.name}(${p.age}세, ${p.job}, 원하는 것: ${p.goal})`:'아직 안 정함'} / 채널: ${S.channels.map(chName).join(', ')||'아직 안 정함'} / 진행: ${S.miles.length}/12 단계`}
 function recent(){return S.chat.slice(-6).map(x=>x.who==='me'?`사장님: ${x.text}`:`뿌뿌: ${x.say}`).join(' / ')}
 function chatPrompt(text){return `너는 모바일 앱 '마케톡'의 마케팅 에이전트 '뿌뿌'야. 마케팅을 잘 모르는 작은 가게 사장님을 돕는다. 긴 글 대신 A2UI 컴포넌트 트리(카드·버튼·체크리스트)로 답한다.
-사장님 정보 — ${ctxLine()}
+사장님 정보 — ${ctxLine()}${memBlock()}
 허용 컴포넌트 (형식 {"타입":{속성}}):
 - {"Column":{"children":[...]}} 세로 배치 / {"Row":{"children":[...]}} 가로 배치(버튼 묶음) / {"Card":{"children":[...]}}
 - {"Text":{"text":"...","hint":"h3|body|caption"}} body는 70자 이하
@@ -1780,7 +1782,7 @@ function chatPrompt(text){return `너는 모바일 앱 '마케톡'의 마케팅 
 - {"KPIs":{"items":[{"label":"지표","value":"값","delta":"+10%"}]}}
 - {"Bars":{"title":"제목","items":[{"label":"항목","value":12}]}}
 - {"Button":{"label":"버튼 글자","action":{"name":"reply","context":{"text":"눌렀을 때 사장님이 보낼 문장"}}}}
-규칙: 해요체로 짧게. 전문용어에는 괄호로 쉬운 말을 붙인다. 마지막엔 다음 행동을 제안하는 Button 2~3개를 Row로 넣는다. 실제 데이터가 없으니 숫자를 지어내지 말고, 예시 숫자라면 '예시'라고 적는다. 컴포넌트는 모두 합쳐 12개 이하. 이모지 금지.
+규칙: 해요체로 짧게. 전문용어에는 괄호로 쉬운 말을 붙인다. 마지막엔 다음 행동을 제안하는 Button 2~3개를 Row로 넣는다. 가게의 가격·위치·영업시간·메뉴 등을 묻거나 안내할 때는 위 "저장된 가게 정보"에 적힌 값만 글자 그대로 쓰고, 거기 없는 가게 정보 항목만 "아직 저장된 정보가 없어요"라고 말하며 [가게 정보]에 적어 달라고 안내한다 (대표 손님·채널은 가게 정보가 아니니 이 안내를 붙이지 않는다). 성과 수치 등 실제 데이터가 없는 숫자는 지어내지 말고, 예시 숫자라면 '예시'라고 적는다. 컴포넌트는 모두 합쳐 12개 이하. 이모지 금지.
 JSON 하나만 출력: {"say":"말풍선에 들어갈 25자 이내 한 문장","ui":{컴포넌트 트리}}
 최근 대화: ${recent()}
 사장님: ${text}`}
