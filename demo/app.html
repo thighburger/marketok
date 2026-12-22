@@ -61,6 +61,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .bars i::after{content:"";display:block;height:100%;background:#fff;transform:scaleX(var(--p,0));transform-origin:0 0}
 .rail{right:12px;bottom:calc(var(--tab) + 146px);display:grid;gap:15px;justify-items:center;font-size:13px;font-weight:700}
 .rail span{display:grid;justify-items:center;gap:2px}
+.rail{filter:drop-shadow(0 1px 5px rgba(0,0,0,.45))}
 .rail .ic{width:31px;height:31px}
 .rail .hot{color:var(--butter)}
 .meta{left:18px;right:18px;bottom:calc(var(--tab) + 78px);display:flex;align-items:center;gap:10px}
@@ -430,7 +431,7 @@ sheet.addEventListener('click',async e=>{
   const o=e.target.closest('[data-op]');
   if(o&&!o.disabled){
     const r=S.ref,ok=o.dataset.op==='1';$('.fb',sheet).textContent=ok?r.ok:r.no;
-    if(!ok){o.classList.add('no');o.disabled=true;return}
+    if(!ok){o.classList.add('no');o.disabled=true;beat('wrong');return}
     $$('.op',sheet).forEach(x=>{x.disabled=true;x.classList.toggle('no',x!==o)});o.classList.add('yes');beat('learned');
     await nap(1900);if(!sheet.classList.contains('on')||!$('.ab',sheet))return;
     const c=LEARN[r.c];learned(r.c);
