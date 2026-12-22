@@ -639,7 +639,7 @@ h1,h2,h3,h4,p{margin:0}
 .x-pc.big{grid-area:span 2/span 2}
 .x-pc.big .cn-s{height:100%;aspect-ratio:auto}
 button.x-pc{transition:transform .2s}button.x-pc:active{transform:scale(.97)}
-.x-pc .cn-mh span:last-child{visibility:hidden}
+.x-pc .cn-mh span:last-child{visibility:hidden}.x-pc .cn-meta,.x-rec .cn-meta{display:none}
 .cn-tools{order:1}.ig-live-h .btn,.ai-rp-h .btn{flex:none}
 .x-x{position:absolute;right:6px;bottom:6px;z-index:2;background:var(--ink);color:#fff;font:700 12px/1.5 var(--f);border-radius:999px;padding:2px 9px}
 .x-pc.big .x-x{bottom:auto;top:10px;right:10px;font-size:15px}
@@ -1289,7 +1289,11 @@ phIn.onchange=async()=>{const fs=[...phIn.files].slice(0,5);phIn.value='';if(!fs
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const TY=()=>TYPES[S.biz.type]||TYPES.cafe;
 const NAME=()=>S.biz.name||'우리 가게';
-const PROD=()=>String(S.mem?.profile?.product||'').split(/[,/·]/)[0].trim()||TY().product;
+// 제목에 넣을 짧은 상품 이름. 자동 채우기로 문장이 통째로 들어온 경우엔 '대표 메뉴'처럼 부른다
+const PROD=()=>{
+  const v=String(S.mem?.profile?.product||'').split(/,(?!\d)|[/·]/)[0].replace(/\([^)]*\)?/g,'').replace(/^대표\s*(메뉴|상품|시술|작품|수업)[은는]?\s+/,'').trim();
+  return !v?TY().product:v.length<=18?v:{beauty:'대표 시술',maker:'대표 작품',shop:'대표 상품',edu:'대표 수업'}[S.biz.type]||'대표 메뉴';
+};
 // 10대(학생)는 출퇴근 대신 등하굣길로 말한다
 const MOMENT_TEEN={'평일 아침':'등굣길','점심시간':'쉬는 시간','퇴근길 저녁':'하굣길','주말':'주말'};
 const momentOf=(when,age)=>(age==='10대'?MOMENT_TEEN:MOMENT)[when];
@@ -1467,7 +1471,7 @@ function appendItem(it){feed.insertAdjacentHTML('beforeend',itemHTML(it));scroll
 function typingOn(){const el=document.createElement('div');el.className='msg typing';el.innerHTML=`<div class="av">${mascot('happy','')}</div><div class="say" aria-label="입력 중"><span></span><span></span><span></span></div>`;feed.appendChild(el);scrollToEl(el);return el}
 function addAgent(say,tree,opt={}){
   const m={who:'agent',sid:'s'+(++S.nid),say,ai:!!opt.ai,dm:opt.dm||{},done:false};
-  if(tree){const comps=toA2UI(tree);m.msgs=[{surfaceUpdate:{surfaceId:m.sid,components:comps}},{beginRendering:{surfaceId:m.sid,root:'root'}}];m.wait=comps.some(isInteractive)}
+  if(tree){const comps=toA2UI(tree);m.msgs=[{surfaceUpdate:{surfaceId:m.sid,components:comps}},{beginRendering:{surfaceId:m.sid,root:'root'}}];m.wait=!opt.free&&comps.some(isInteractive)}
   S.chat.push(m);appendItem(m);save();return m;
 }
 async function bot(say,tree,opt={}){const tw=typingOn();await sleep(RM?120:Math.min(1250,420+say.length*16));tw.remove();return addAgent(say,tree,opt)}
@@ -1529,6 +1533,7 @@ async function saveCardPng(m,el){
 function act(m,a,label,el,srcId){
   if(!a)return;
   const ctx=resolve(a.context||{},m);
+  if(m.dm['/post'])Object.assign(S.post,m.dm['/post']);
   if(a.name==='copy')return copyText(String(ctx.text||''));
   if(a.name==='goto')return go(ctx.tab);
   if(a.name==='igpost')return igPost(m,el);
@@ -1625,12 +1630,12 @@ function scoreChannels(){
 // 고른 글(ref)의 켠 이유만 써서 만드는 기본 문구. 업종을 타지 않는 말만 쓴다
 function refCopy(ref,v,{open,memNote,fStr,fSpec,fPitch}){
   const on=k=>ref.on.includes(k),P=PROD(),mo=MO(),p=S.persona||buildPersona();
-  const topic=on('num')?'알아두면 좋은 3가지':on('how')?'준비하는 과정':on('me')?'솔직한 이야기':on('when')?'생각날 때':'이야기';
+  const topic=on('num')?'알아두면 좋은 3가지':on('how')?(on('me')?'꾸밈없는 준비 과정':'준비하는 과정'):on('me')?'솔직한 이야기':on('when')?'생각날 때':'저장해 두면 좋은 이야기';
   const hook=[on('when')?`${mo}, ${P} ${topic}`:`${P}, ${topic}`,`${P} ${topic}, ${on('when')?`${mo}에 보세요`:'하나씩 보여드려요'}`,`${NAME()}의 ${P} ${topic}`][v%3];
   const pts=on('num')?[['누구에게 좋아요?','이런 분께 추천해요',`${j(p.goal,'을','를')} 찾는 분께 잘 맞아요.`],['처음인데 괜찮아요?','처음이면 편하게 물어보세요',fPitch||'무엇이 맞을지 함께 골라 드려요.'],['뭘 확인해요?','오기 전에 확인해요',fSpec||'자세한 안내는 프로필에 있어요.']]
     :on('how')?[['처음엔 뭘 해요?','먼저 꼼꼼히 준비해요',fStr||'서두르지 않고 순서대로 해요.'],['그다음은요?','하나씩 직접 확인해요','작은 부분까지 다시 살펴봐요.'],['언제 만나요?','준비를 마치면 만나요',fSpec||`${mo}에 만날 수 있게 준비해 둘게요.`]]
     :[['왜 시작했어요?',on('me')?'솔직하게 말할게요':'이런 마음으로 준비해요',fPitch||'한 분 한 분을 떠올리며 준비해요.'],['뭐가 달라요?','이 점을 가장 신경 써요',fStr||'기본을 지키는 일이에요.'],['언제 만나요?','이럴 때 찾아 주세요',fSpec||`${mo}에 떠오르면 편하게 찾아 주세요.`]];
-  const line=on('num')?`${P}, 알아두면 좋은 점을 세 가지로 담았어요.`:on('how')?`${j(P,'을','를')} 준비하는 과정을 순서대로 담았어요.`:on('me')?`${P} 이야기를 꾸미지 않고 적었어요.`:`${NAME()}의 ${P} 이야기를 담았어요.`;
+  const line=on('num')?`${P}, 알아두면 좋은 점을 세 가지로 담았어요.`:on('how')?`${j(P,'을','를')} 준비하는 과정을 순서대로 담았어요.${on('me')?' 꾸미지 않고 그대로 적었어요.':''}`:on('me')?`${P} 이야기를 꾸미지 않고 적었어요.`:`${NAME()}의 ${P} 이야기를 담았어요.`;
   const cta=on('save')?`저장해 두고 ${mo}에 꺼내 보세요.`:'궁금한 점은 편하게 물어보세요.';
   return {hook,pts,cta,sub:on('num')?'하나씩 넘겨 보세요':on('how')?'처음부터 순서대로':`${NAME()} 이야기`,k:on('when')?`${mo}에 보는 글`:NAME(),caption:[on('when')?open:`안녕하세요, ${NAME()}입니다.`,memNote?`${line} (${memNote})`:line,cta].join('\n')};
 }
@@ -1740,6 +1745,8 @@ const quizMeasure=()=>({Quiz:{q:'많이 봤는데 방문이 적어요. 먼저 �
 const planTree=cur=>({Plan:{steps:STAGES.map((s,i)=>({label:s.label,sub:s.sub,icon:s.icon,state:i<cur?'done':i===cur?'now':''}))}});
 function genCard(){const el=document.createElement('div');el.className='msg';el.innerHTML=`<div class="gen" style="grid-column:1/-1">${mascot('think','')}<div><b>${canAI()?'AI 뿌뿌가':'뿌뿌가'} ${S.persona?`${esc(S.persona.name)} 님`:'우리 손님'}에게 쓰는 중…</b><div class="sk"></div><div class="sk" style="width:80%"></div><div class="sk" style="width:60%"></div></div></div>`;feed.appendChild(el);scrollToEl(el);return el}
 
+// 카드마다 자기 글을 갖고 있어야 예전 카드의 올리기 버튼이 다른 글을 올리지 않는다 (act에서 되돌려 놓는다)
+const postSnap=()=>{const {hook,caption,tags,slides,blog,fmt,ref}=S.post;return {hook,caption,tags,slides,blog,fmt,ref}};
 const AG={
   async intro(){
     await bot('사장님, 반가워요! 저는 마케팅 에이전트 뿌뿌예요.');
@@ -1799,13 +1806,12 @@ const AG={
     S.post.ref=ref;
     const g0=genCard(),t0=Date.now();const g=await genPost(S.variant||0,image,note);await sleep(Math.max(0,(RM?200:1400)-(Date.now()-t0)));g0.remove();
     Object.assign(S.post,{hook:g.hook,caption:g.caption,tags:g.tags,slides:g.slides||null,blog:g.blog||null});save();
-    const say=g.ai?(image?'AI가 방금 올린 사진을 보고 써봤어요.':'AI가 우리 가게 말투로 써봤어요.'):`${S.persona?`${S.persona.name} 님`:'우리 손님'}을 떠올리며 써봤어요.`,acts=[Row(Btn('문구 복사','copy',{text:S.post.fmt==='blog'?blogText(g.blog):fullText(g)},{style:'ghost',keep:true,icon:'copy'}),Btn('다른 버전','remake',{ref},{style:'ghost',icon:'refresh'})),...(S.post.fmt==='blog'?[]:[Btn('카드 이미지 저장','savecard',{},{style:'ghost',keep:true,icon:'camera'})]),Btn('우리 가게 더 알려주기','ask_next_q',{},{style:'ghost',keep:true,icon:'sparkles'}),Btn(ref?'인스타에 올리기':'좋아요, 이걸로 할게요','post_ok',{post:{hook:g.hook,caption:g.caption,tags:g.tags,slides:g.slides||null,blog:g.blog||null,fmt:S.post.fmt,ref}},{icon:ref?'send':'check'})];
-    if(S.post.fmt==='blog')return bot(say+' 바로 발행하거나, 복사해서 네이버 블로그에 붙여넣을 수 있어요.',Col({BlogPreview:blogProps(g)},Btn('블로그에 바로 올리기','blogpost',{blog:g.blog},{keep:true,style:'blue',icon:'send'}),Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'ghost',icon:'arrowR'}),...acts),{ai:g.ai});
-    if(S.post.fmt==='card')return bot(say+' 옆으로 넘겨보세요.',Col(...(ref?[{Ref:{from:ref.t,to:g.hook,on:ref.on}}]:[]),{CardNews:{store:NAME(),handle:NAME().replace(/\s/g,''),art:S.biz.type||'cafe',tpl:S.post.tpl||'bold',slides:g.slides,caption:g.caption,tags:g.tags,ai:g.ai,usedFacts:g.usedFacts||[]}},...acts),{ai:g.ai});
-    await bot(say,Col({PostPreview:postProps(g)},{Storyboard:{shots:g.shots}},...acts),{ai:g.ai});
+    const o={ai:g.ai,free:!!ref,dm:{'/post':postSnap()}},say=g.ai?(image?'AI가 방금 올린 사진을 보고 써봤어요.':'AI가 우리 가게 말투로 써봤어요.'):`${S.persona?`${S.persona.name} 님`:'우리 손님'}을 떠올리며 써봤어요.`,acts=[Row(Btn('문구 복사','copy',{text:S.post.fmt==='blog'?blogText(g.blog):fullText(g)},{style:'ghost',keep:true,icon:'copy'}),Btn('다른 버전','remake',{ref},{style:'ghost',icon:'refresh'})),...(S.post.fmt==='blog'?[]:[Btn('카드 이미지 저장','savecard',{},{style:'ghost',keep:true,icon:'camera'})]),Btn('우리 가게 더 알려주기','ask_next_q',{},{style:'ghost',keep:true,icon:'sparkles'}),Btn(ref?'인스타에 올리기':'좋아요, 이걸로 할게요','post_ok',{},{icon:ref?'send':'check'})];
+    if(S.post.fmt==='blog')return bot(say+' 바로 발행하거나, 복사해서 네이버 블로그에 붙여넣을 수 있어요.',Col({BlogPreview:blogProps(g)},Btn('블로그에 바로 올리기','blogpost',{blog:g.blog},{keep:true,style:'blue',icon:'send'}),Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'ghost',icon:'arrowR'}),...acts),o);
+    if(S.post.fmt==='card')return bot(say+' 옆으로 넘겨보세요.',Col(...(ref?[{Ref:{from:ref.t,to:g.hook,on:ref.on}}]:[]),{CardNews:{store:NAME(),handle:NAME().replace(/\s/g,''),art:S.biz.type||'cafe',tpl:S.post.tpl||'bold',slides:g.slides,caption:g.caption,tags:g.tags,ai:g.ai,usedFacts:g.usedFacts||[]}},...acts),o);
+    await bot(say,Col({PostPreview:postProps(g)},{Storyboard:{shots:g.shots}},...acts),o);
   },
   async post_ok(c,m,el){
-    if(c.post)Object.assign(S.post,c.post);
     const t=S.post.tone,f=S.post.fmt;
     if(t)S.mem.prefs.tones[t]=(S.mem.prefs.tones[t]||0)+1;
     if(f)S.mem.prefs.fmts[f]=(S.mem.prefs.fmts[f]||0)+1;
@@ -1852,7 +1858,7 @@ const AG={
   },
   async checklist(){const p=S.persona||buildPersona(),isBlog=S.post.fmt==='blog';
     const ck=[{Checklist:{items:CHECKS,path:'/ck'}},Card(T(`추천 업로드 시간 · ${BEST[S.ans.when]||'화·목 오후 6시'}`,'h3'),T(`${p.name} 님이 ${MO()}에 휴대폰을 보는 시간이에요.`,'caption'))],up=Card(T('바로 올리러 가기','h3'),T(isBlog?'연결된 블로그에 바로 발행돼요. 네이버 블로그는 글을 복사해 붙여넣으세요.':'만든 카드 첫 장이 인스타에 바로 올라가요. 내 사진을 골라 올릴 수도 있어요. 직접 올리거나 다른 채널은 문구 복사 후 열려요.','caption'),...(isBlog?[Btn('블로그에 바로 올리기','blogpost',{blog:S.post.blog,next:true},{keep:true,icon:'send'}),Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'ghost',icon:'pen'})]:[Btn('카드로 인스타에 바로 올리기','igcard',{},{keep:true,icon:'send'}),Btn('사진 골라 인스타 자동 게시','igpost',{},{keep:true,style:'ghost',icon:'camera'})]),Row(...(S.channels||[]).filter(id=>id!==(isBlog?'blog':'insta')).map(id=>Btn(`${chName(id)} 열기`,'open',{ch:id},{keep:true,style:'ghost',icon:'arrowR'})),isBlog?Btn('사진 골라 인스타 자동 게시','igpost',{},{keep:true,style:'ghost',icon:'camera'}):Btn('인스타 직접 열기','open',{ch:'insta'},{keep:true,style:'ghost',icon:'arrowR'}),Btn('공유하기','share',{},{keep:true,style:'ghost',icon:'send'})));
-    await bot(S.post.ref?'인스타에 올릴 준비가 됐어요. 올리기 전에 한 번 확인해요.':'올리기 전에 이것만 체크해요. 하나씩 눌러보세요.',Col(...(S.post.ref?[up,...ck]:[...ck,up]),Btn('다 올렸어요!','posted',{},{needs:'/ck',icon:'send'})))},
+    await bot(S.post.ref?'인스타에 올릴 준비가 됐어요. 올리기 전에 한 번 확인해요.':'올리기 전에 이것만 체크해요. 하나씩 눌러보세요.',Col(...(S.post.ref?[up,...ck]:[...ck,up]),Btn('다 올렸어요!','posted',{},{needs:'/ck',icon:'send'})),{free:!!S.post.ref,dm:{'/post':postSnap()}})},
   async posted(c,m,el){if(!S.miles.includes('posted'))gain(20,el);mile('posted');learnC('story');badge('first_post');
     S.posts=[{t:S.post.hook||NAME(),at:ymd(new Date()),blog:S.post.fmt==='blog',tpl:S.post.tpl||'bold',s:S.post.slides?.[0]||null},...S.posts].slice(0,12);save();
     if(S.post.ref)return bot('올렸어요! 반응이 모이면 내 성과에서 같이 봐요.',Btn('내 성과 보기','goto',{tab:'report'},{keep:true,icon:'chart'}));
