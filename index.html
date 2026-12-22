@@ -1180,29 +1180,53 @@ function tone(seq){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window
 const SFX={ok:()=>tone([[660,.16,0],[990,.28,.1]]),bad:()=>tone([[240,.22,0],[190,.3,.12]]),pop:()=>tone([[560,.07,0]]),win:()=>tone([[523,.15,0],[659,.15,.12],[784,.15,.24],[1046,.4,.36]])};
 let toastT=0;
 // 인스타 바로 올리기: 사진 고르기 → JPEG(4:5~1.91:1, 1080px) → /api/ig
+const igPhIn=Object.assign(document.createElement('input'),{type:'file',accept:'image/*',hidden:true});
+document.body.appendChild(igPhIn);
 function igPost(m,el){
-  const f=document.createElement('input');f.type='file';f.accept='image/*';
-  f.onchange=async()=>{
-    const file=f.files[0];if(!file)return;
+  igPhIn.value='';
+  igPhIn.onchange=async()=>{
+    const file=igPhIn.files[0];igPhIn.value='';if(!file)return;
     const key=localStorage.getItem('igkey')||'';
     const cap=fullText(S.post.caption?S.post:{caption:'',tags:[]});
     if(!confirm(`이 사진과 문구로 인스타그램에 바로 게시할까요?\n\n${cap.slice(0,300)}`))return;
+    if(el)el.disabled=true;
+    const u=URL.createObjectURL(file);
     try{
-      const img=await createImageBitmap(file),r=Math.min(1.91,Math.max(.8,img.width/img.height));
-      let sw=img.width,sh=img.height;if(sw/sh>r)sw=sh*r;else sh=sw/r;
+      const img=new Image();img.src=u;await img.decode();
+      const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+      const r=Math.min(1.91,Math.max(.8,iw/ih));
+      let sw=iw,sh=ih;if(sw/sh>r)sw=sh*r;else sh=sw/r;
       const c=document.createElement('canvas');c.width=1080;c.height=Math.round(1080/r);
-      c.getContext('2d').drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,0,0,c.width,c.height);
+      c.getContext('2d').drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,c.width,c.height);
       toast('인스타그램에 올리는 중…');
-      const res=await fetch('/api/ig',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,caption:cap,image:c.toDataURL('image/jpeg',.88)})});
+      const res=await fetch('/api/ig',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,caption:cap,image:c.toDataURL('image/jpeg',.82)})});
       const j=await res.json().catch(()=>({error:'서버 응답을 못 읽었어요'}));
       if(res.status===401)localStorage.removeItem('igkey');
       if(!j.ok)return toast(esc(j.error||'게시에 실패했어요'));
       if(key)localStorage.setItem('igkey',key);toast(`${I('check')} @${esc(j.username)}에 올렸어요`);
       if(j.permalink)window.open(j.permalink,'_blank');
       if(!m.done)act(m,{name:'posted'},'인스타에 올렸어요',el);
-    }catch(e){toast('여기서는 게시할 수 없어요 (배포된 앱에서 해주세요)')}
+    }catch(e){toast(esc(e?.message||'인스타 게시에 실패했어요'))}
+    finally{URL.revokeObjectURL(u);if(el)el.disabled=false}
   };
-  f.click();
+  igPhIn.click();
+}
+// 블로그 바로 올리기: 카드에 보이는 글 → /api/blog → Blogger 발행. next=true(체크리스트)일 때만 다음 단계로
+async function blogPost(m,el,{blog,next}){
+  if(!blog)return toast('먼저 블로그 글을 만들어주세요');
+  if(!confirm(`이 글을 블로그에 바로 공개 발행할까요?\n\n${blog.title}\n\n${blog.intro}`))return;
+  const key=localStorage.getItem('igkey')||'';
+  if(el)el.disabled=true;
+  try{
+    toast('블로그에 올리는 중…');
+    const res=await fetch('/api/blog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,blog})});
+    const j=await res.json().catch(()=>({error:'여기서는 게시할 수 없어요 (배포된 앱에서 해주세요)'}));
+    if(!j.ok)return toast(esc(j.error||'게시에 실패했어요'));
+    toast(`${I('check')} 블로그에 올렸어요`);
+    if(j.url)window.open(j.url,'_blank');
+    if(next&&!m.done)act(m,{name:'posted'},'블로그에 올렸어요',el);
+  }catch(e){toast('게시 결과를 확인하지 못했어요. 다시 올리기 전에 블로그를 확인해주세요')}
+  finally{if(el)el.disabled=false}
 }
 function toast(html){const t=$('#toast');t.innerHTML=html;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 function floatXP(n,el){const app=$('#app'),ar=app.getBoundingClientRect();let x=ar.width/2,y=110;if(el&&el.getBoundingClientRect){const r=el.getBoundingClientRect();if(r.width){x=r.left-ar.left+r.width/2;y=r.top-ar.top}}const s=document.createElement('span');s.className='xpf';s.textContent=`+${n} XP`;s.style.left=x+'px';s.style.top=y+'px';app.appendChild(s);setTimeout(()=>s.remove(),1100)}
@@ -1267,7 +1291,7 @@ const CAT={
   ScoreList:(p,c,id)=>{const s=sel(c,p.selections?.path);return `<div class="scores">${p.items.map((it,i)=>`<button class="score" data-mc="${id}" data-v="${esc(it.id)}" aria-pressed="${s.includes(it.id)}"><span class="s-ic">${I(it.icon)}</span><span class="s-main"><span class="s-name">${esc(it.name)}${i===0?'<em>1순위</em>':''}</span><span class="s-why">${esc(it.why)}</span><span class="s-bar"><i style="width:${Math.round(it.score)}%"></i></span></span><span class="s-num">${Math.round(it.score)}<small>점</small></span></button>`).join('')}</div>`},
   ChoiceCards:(p,c,id)=>{const s=sel(c,p.selections?.path);return `<div class="ccards">${p.options.map(o=>`<button class="ccard" data-mc="${id}" data-v="${esc(o.value)}" aria-pressed="${s.includes(o.value)}">${o.tag?`<em>${esc(o.tag)}</em>`:''}<i>${I(o.icon)}</i><b>${esc(L(o.label))}</b><small>${esc(o.sub||'')}</small></button>`).join('')}</div>`},
   PostPreview:p=>`<div class="post"><div class="post-h"><span class="post-av">${I(TY().icon)}</span><b>${esc(p.store)}</b><span class="more">${I('more')}</span></div><div class="post-img">${postArt(p.art)}<div class="post-hook">${esc(p.hook)}</div></div><div class="post-act">${I('heart')}${I('chat')}${I('send')}<span></span>${I('bookmark')}</div><div class="post-cap"><b>${esc(p.store)}</b>${esc(p.caption).replace(/\n/g,'<br>')}</div><div class="post-tags">${(p.tags||[]).map(t=>`<span>#${esc(t)}</span>`).join(' ')}</div>${postFootHTML(p)}</div>`,
-  BlogPreview:p=>`<div class="a-card blog-card"><div class="blog-head"><span class="blog-badge">${I('pen')}네이버 블로그 초안</span><span>${esc(p.store)}</span></div><h3 class="blog-title">${esc(L(p.title))}</h3><p class="blog-intro">${esc(p.intro)}</p>${(p.sections||[]).map((s,i)=>`<div class="blog-sec"><h4>${i+1}. ${esc(s.h)}</h4><p>${esc(s.body)}</p>${s.photoTip?`<span class="blog-tip">${I('camera')}사진 추천: ${esc(s.photoTip)}</span>`:''}</div>`).join('')}<p class="blog-outro">${esc(p.outro)}</p><div class="blog-tags">${(p.tags||[]).map(t=>`<span>#${esc(t)}</span>`).join('')}</div>${postFootHTML(p)}</div>`,
+  BlogPreview:p=>`<div class="a-card blog-card"><div class="blog-head"><span class="blog-badge">${I('pen')}블로그 초안</span><span>${esc(p.store)}</span></div><h3 class="blog-title">${esc(L(p.title))}</h3><p class="blog-intro">${esc(p.intro)}</p>${(p.sections||[]).map((s,i)=>`<div class="blog-sec"><h4>${i+1}. ${esc(s.h)}</h4><p>${esc(s.body)}</p>${s.photoTip?`<span class="blog-tip">${I('camera')}사진 추천: ${esc(s.photoTip)}</span>`:''}</div>`).join('')}<p class="blog-outro">${esc(p.outro)}</p><div class="blog-tags">${(p.tags||[]).map(t=>`<span>#${esc(t)}</span>`).join('')}</div>${postFootHTML(p)}</div>`,
   Storyboard:p=>`<div class="sb"><div class="sb-h">${I('video')} 릴스 촬영 가이드<span>총 ${p.shots.length*3}초</span></div><div class="sb-row">${p.shots.map((s,i)=>`<div class="shot"><div class="shot-f"><span class="shot-t">${i*3}~${i*3+3}초</span>${I(['camera','sparkles','smile'][i]||'camera')}<span class="shot-n">${i+1}</span></div><b>${esc(s.title)}</b><p>${esc(s.tip)}</p></div>`).join('')}</div></div>`,
   KPIs:p=>`<div class="kpis">${p.items.map(k=>`<div class="kpi"><span class="k-l">${k.icon?I(k.icon):''}${esc(k.label)}</span><b class="k-v">${esc(k.value)}</b>${k.delta?`<span class="k-d ${String(k.delta).trim().startsWith('-')?'dn':'up'}">${esc(k.delta)}</span>`:''}</div>`).join('')}</div>`,
   Bars:p=>{const mx=Math.max(1,...p.items.map(i=>+i.value||0));return `<div class="bars"><div class="b-h">${esc(L(p.title))}</div><div class="b-cols">${p.items.map((it,i)=>`<div class="b-col${(p.hi||[]).includes(i)?' hi':''}"><span class="b-v">${esc(fmt(it.value))}</span><i style="height:${Math.max(4,Math.round((+it.value||0)/mx*100))}%"></i><span class="b-l">${esc(it.label)}</span></div>`).join('')}</div>${p.note?`<p class="b-note">${esc(p.note)}</p>`:''}</div>`},
@@ -1372,6 +1396,7 @@ function act(m,a,label,el,srcId){
   if(a.name==='copy')return copyText(String(ctx.text||''));
   if(a.name==='goto')return go(ctx.tab);
   if(a.name==='igpost')return igPost(m,el);
+  if(a.name==='blogpost')return blogPost(m,el,ctx);
   if(a.name==='savecard')return saveCardPng(m,el);
   if(a.name==='share')return sharePost();
   if(a.name==='open')return openCh(ctx.ch);
@@ -1621,7 +1646,7 @@ const AG={
     const g0=genCard(),t0=Date.now();const g=await genPost(S.variant||0,image,note);await sleep(Math.max(0,(RM?200:1400)-(Date.now()-t0)));g0.remove();
     Object.assign(S.post,{hook:g.hook,caption:g.caption,tags:g.tags,slides:g.slides||null,blog:g.blog||null});save();
     const say=g.ai?(image?'AI가 방금 올린 사진을 보고 써봤어요.':'AI가 우리 가게 말투로 써봤어요.'):`${S.persona?.name||'손님'} 님을 떠올리며 써봤어요.`,acts=[Row(Btn('문구 복사','copy',{text:S.post.fmt==='blog'?blogText(g.blog):fullText(g)},{style:'ghost',keep:true,icon:'copy'}),Btn('다른 버전','remake',{},{style:'ghost',icon:'refresh'})),...(S.post.fmt==='blog'?[]:[Btn('카드 이미지 저장','savecard',{},{style:'ghost',keep:true,icon:'camera'})]),Btn('우리 가게 더 알려주기','ask_next_q',{},{style:'ghost',keep:true,icon:'sparkles'}),Btn('좋아요, 이걸로 할게요','post_ok',{},{icon:'check'})];
-    if(S.post.fmt==='blog')return bot(say+' 아래 버튼으로 복사해 네이버 블로그에 바로 붙여넣을 수 있어요.',Col({BlogPreview:blogProps(g)},Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'blue',icon:'arrowR'}),...acts),{ai:g.ai});
+    if(S.post.fmt==='blog')return bot(say+' 바로 발행하거나, 복사해서 네이버 블로그에 붙여넣을 수 있어요.',Col({BlogPreview:blogProps(g)},Btn('블로그에 바로 올리기','blogpost',{blog:g.blog},{keep:true,style:'blue',icon:'send'}),Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'ghost',icon:'arrowR'}),...acts),{ai:g.ai});
     if(S.post.fmt==='card')return bot(say+' 옆으로 넘겨보세요.',Col({CardNews:{store:NAME(),handle:NAME().replace(/\s/g,''),art:S.biz.type||'cafe',tpl:S.post.tpl||'bold',slides:g.slides,caption:g.caption,tags:g.tags,ai:g.ai,usedFacts:g.usedFacts||[]}},...acts),{ai:g.ai});
     await bot(say,Col({PostPreview:postProps(g)},{Storyboard:{shots:g.shots}},...acts),{ai:g.ai});
   },
@@ -1670,7 +1695,7 @@ const AG={
       Q(()=>AG.mem_ans({sel:[val],q,key,label}));
     };
   },
-  async checklist(){const p=S.persona||buildPersona(),isBlog=S.post.fmt==='blog';await bot('올리기 전에 이것만 체크해요. 하나씩 눌러보세요.',Col({Checklist:{items:CHECKS,path:'/ck'}},Card(T(`추천 업로드 시간 · ${BEST[S.ans.when]||'화·목 오후 6시'}`,'h3'),T(`${p.name} 님이 ${MO()}에 휴대폰을 보는 시간이에요.`,'caption')),Card(T('바로 올리러 가기','h3'),T(isBlog?'블로그 글을 복사해 네이버 블로그 글쓰기에 바로 붙여넣으세요.':'사진을 고르면 인스타에 자동 게시돼요. 직접 올리거나 다른 채널은 문구 복사 후 열려요.','caption'),isBlog?Btn('블로그 글 복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,icon:'pen'}):Btn('사진 골라 인스타 자동 게시','igpost',{},{keep:true,icon:'camera'}),Row(...(S.channels||[]).filter(id=>id!==(isBlog?'blog':'insta')).map(id=>Btn(`${chName(id)} 열기`,'open',{ch:id},{keep:true,style:'ghost',icon:'arrowR'})),isBlog?Btn('사진 골라 인스타 자동 게시','igpost',{},{keep:true,style:'ghost',icon:'camera'}):Btn('인스타 직접 열기','open',{ch:'insta'},{keep:true,style:'ghost',icon:'arrowR'}),Btn('공유하기','share',{},{keep:true,style:'ghost',icon:'send'}))),Btn('다 올렸어요!','posted',{},{needs:'/ck',icon:'send'})))},
+  async checklist(){const p=S.persona||buildPersona(),isBlog=S.post.fmt==='blog';await bot('올리기 전에 이것만 체크해요. 하나씩 눌러보세요.',Col({Checklist:{items:CHECKS,path:'/ck'}},Card(T(`추천 업로드 시간 · ${BEST[S.ans.when]||'화·목 오후 6시'}`,'h3'),T(`${p.name} 님이 ${MO()}에 휴대폰을 보는 시간이에요.`,'caption')),Card(T('바로 올리러 가기','h3'),T(isBlog?'연결된 블로그에 바로 발행돼요. 네이버 블로그는 글을 복사해 붙여넣으세요.':'사진을 고르면 인스타에 자동 게시돼요. 직접 올리거나 다른 채널은 문구 복사 후 열려요.','caption'),...(isBlog?[Btn('블로그에 바로 올리기','blogpost',{blog:S.post.blog,next:true},{keep:true,icon:'send'}),Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'ghost',icon:'pen'})]:[Btn('사진 골라 인스타 자동 게시','igpost',{},{keep:true,icon:'camera'})]),Row(...(S.channels||[]).filter(id=>id!==(isBlog?'blog':'insta')).map(id=>Btn(`${chName(id)} 열기`,'open',{ch:id},{keep:true,style:'ghost',icon:'arrowR'})),isBlog?Btn('사진 골라 인스타 자동 게시','igpost',{},{keep:true,style:'ghost',icon:'camera'}):Btn('인스타 직접 열기','open',{ch:'insta'},{keep:true,style:'ghost',icon:'arrowR'}),Btn('공유하기','share',{},{keep:true,style:'ghost',icon:'send'}))),Btn('다 올렸어요!','posted',{},{needs:'/ck',icon:'send'})))},
   async posted(c,m,el){if(!S.miles.includes('posted'))gain(20,el);mile('posted');learnC('story');badge('first_post');await bot('첫 게시물 발행! 사실 이게 제일 어려운 거예요.');await stageDone(2);await AG.m_intro()},
   async m_intro(){await bot('4단계! 일주일이 지났다고 치고, 성과를 같이 읽어볼게요.',Col(T('예시 데이터예요. 실제 서비스에서는 계정을 연결해 내 숫자를 불러와요.','caption'),{KPIs:{items:KPI}},Card({Bars:{title:'요일별 도달 (몇 명이 봤나)',items:DAYS,hi:[1,3],note:'게시물을 올린 화·목에 도달이 높았어요.'}}),Btn('그래서 잘한 거예요?','m_what',{},{icon:'search'})))},
   async m_what(){await bot('숫자는 많지만, 딱 3층만 보면 돼요.',LESSON.funnel)},
@@ -1770,7 +1795,7 @@ async function fallback(text){
   const ty=TY(),P=ty.product,mo=MO(),p=S.persona;
   if(/다음|계속|진행/.test(text))return resume();
   if(/해시|태그/.test(text)){const tags=tplPost(0).tags;return bot('우리 가게에 맞는 해시태그예요.',Col(Card({Tags:{items:tags}},T('큰 태그 2~3개에 동네·상황 태그를 섞으면 좋아요.','caption')),Row(Btn('태그 복사','copy',{text:tags.map(t=>'#'+t).join(' ')},{keep:true,style:'ghost',icon:'copy'}),Btn('문구도 써줘','reply',{text:'인스타 문구 써줘'},{style:'ghost'}))))}
-  if(/블로그/.test(text)){if(!S.post.type)S.post.type='behind';if(!S.post.tone)S.post.tone='다정하게';S.post.fmt='blog';const g=tplPost(Math.floor(Math.random()*3));S.post.blog=g.blog;save();return bot('네이버 블로그용 긴 글 초안을 써봤어요.',Col({BlogPreview:blogProps(g)},Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'blue',icon:'arrowR'}),Row(Btn('블로그 글 복사','copy',{text:blogText(g.blog)},{style:'ghost',keep:true,icon:'copy'}),Btn('다른 버전','reply',{text:'다른 블로그 글 써줘'},{style:'ghost',icon:'refresh'}))))}
+  if(/블로그/.test(text)){if(!S.post.type)S.post.type='behind';if(!S.post.tone)S.post.tone='다정하게';S.post.fmt='blog';const g=tplPost(Math.floor(Math.random()*3));S.post.blog=g.blog;save();return bot('네이버 블로그용 긴 글 초안을 써봤어요.',Col({BlogPreview:blogProps(g)},Btn('블로그에 바로 올리기','blogpost',{blog:g.blog},{keep:true,style:'blue',icon:'send'}),Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'ghost',icon:'arrowR'}),Row(Btn('블로그 글 복사','copy',{text:blogText(g.blog)},{style:'ghost',keep:true,icon:'copy'}),Btn('다른 버전','reply',{text:'다른 블로그 글 써줘'},{style:'ghost',icon:'refresh'}))))}
   if(/문구|캡션|글|카피|써줘/.test(text)){if(!S.post.type)S.post.type='behind';if(!S.post.tone)S.post.tone='다정하게';const g=tplPost(Math.floor(Math.random()*3));return bot('바로 써봤어요. 마음에 들면 복사해서 쓰세요.',Col({PostPreview:postProps(g)},Row(Btn('문구 복사','copy',{text:fullText(g)},{style:'ghost',keep:true,icon:'copy'}),Btn('다른 버전','reply',{text:'다른 문구 써줘'},{style:'ghost',icon:'refresh'}))))}
   if(/대행사|리포트|보고서|노출/.test(text))return bot('대행사 리포트는 3층만 보면 돼요.',Col(Card(T('대행사 숫자, 이렇게 읽어요','h3'),{Plan:{steps:[{label:'본 사람 (도달·노출)',sub:'몇 명에게 보였나',icon:'eye'},{label:'반응한 사람 (좋아요·저장)',sub:'관심을 가졌나',icon:'heart'},{label:'행동한 사람 (문의·방문)',sub:'실제로 움직였나',icon:'nav'}]}},T('노출만 크고 행동이 작다면, 대행사에 "왜"를 물어볼 차례예요.','caption')),Row(Btn('숫자 넣고 해석하기','goto',{tab:'report'},{keep:true,icon:'chart'}))));
   if(/뭐 ?올|아이디어|오늘|소재|추천/.test(text))return bot('이번 주에 올리기 좋은 소재 3가지예요.',Col(Card(T(`1. ${P} 만드는 손 15초`,'h3'),T('얼굴이 안 나와도 돼요. 손과 과정만으로 충분해요.','caption')),Card(T(`2. ${p?p.name+' 님 같은 ':''}${mo} 손님의 순간`,'h3'),T('손님이 들르는 시간대의 가게 풍경을 담아요.','caption')),Card(T('3. 단골 후기 한 줄','h3'),T('후기를 캡처하고 사장님의 감사 인사를 붙여요.','caption')),Row(Btn('1번으로 문구 써줘','reply',{text:'인스타 문구 써줘'},{style:'ghost'}),Btn('해시태그도','reply',{text:'해시태그 추천해줘'},{style:'ghost'}))));

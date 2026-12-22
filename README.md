@@ -43,6 +43,19 @@ python3 -m http.server 5178
 npx vercel deploy --prod
 ```
 
+## 블로그 자동 발행 (Blogger)
+
+`api/blog.js`가 앱에서 만든 글을 Blogger에 바로 공개 발행해요. 테스트: `node blog.test.js`
+
+1. [Blogger](https://www.blogger.com)에서 블로그를 만들고, Google Cloud 프로젝트에서 Blogger API v3를 켜요.
+2. Google Auth Platform에서 앱을 등록해요. 내 계정만 쓸 거면 [Personal 모드](https://console.cloud.google.com/auth/overview/personal)가 간단해요. External의 Testing 상태는 토큰이 7일 뒤 만료돼요.
+3. Clients에서 Web application 클라이언트를 만들고 redirect URI에 `https://developers.google.com/oauthplayground`를 넣어요. secret은 만들 때 한 번만 보여요.
+4. [OAuth Playground](https://developers.google.com/oauthplayground) 톱니바퀴에서 "Use your own OAuth credentials"를 켜고 Access type을 Offline으로 둔 뒤, `https://www.googleapis.com/auth/blogger` 권한으로 refresh token을 받아요.
+5. 같은 화면에서 `GET https://www.googleapis.com/blogger/v3/users/self/blogs`를 호출하면 `id`가 블로그 ID예요.
+6. Railway `marketok` 서비스의 Variables(Vercel에서 쓸 땐 Vercel 환경변수)에 `BLOGGER_BLOG_ID`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`을 넣고 다시 배포해요.
+
+`POST_KEY`가 없으면 앱 주소를 아는 누구나 발행할 수 있어요.
+
 ## 참고
 
 - 성과 숫자는 모두 예시 데이터예요.

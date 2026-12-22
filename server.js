@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import generate from './api/generate.js';
 import ig from './api/ig.js';
+import blog from './api/blog.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -16,7 +17,7 @@ const BE_SNIPPET = BACKEND_URL
   ? `<script>try{var q=new URLSearchParams(location.search);if(!q.has('be')&&!localStorage.getItem('marketok.be'))localStorage.setItem('marketok.be',${JSON.stringify(BACKEND_URL)})}catch(e){}</script>`
   : '';
 
-const API = { '/api/generate': generate, '/api/ig': ig };
+const API = { '/api/generate': generate, '/api/ig': ig, '/api/blog': blog };
 const STATIC = new Set([
   '/index.html', '/sw.js', '/manifest.webmanifest', '/icon.svg',
   '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png',
