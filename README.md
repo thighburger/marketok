@@ -49,8 +49,7 @@ npx vercel deploy --prod
 
 탐색 → 배우기 → AI와 만들기 → 말로 고치기 → 올리기 → 성과를 5분 안에 보여줘요. AI 작업과 성과 숫자는 미리 짠 연출이에요.
 
-- `/demo/`: 인스타그램을 부르지 않아요. 리허설과 발표는 이 주소로 해요.
-- `/demo/?live`: 마지막 "올리기"가 `api/ig.js`로 카드뉴스 5장을 **실제 계정에 게시**해요. `IG_TOKEN`, `IG_USER_ID`, `BLOB_READ_WRITE_TOKEN`이 필요하고, `POST_KEY`를 정해 두면 올리기 전에 비밀번호를 물어요. 테스트: `node ig.test.js`
+마지막 "올리기"는 `api/ig.js`와 `api/blog.js`로 카드뉴스와 블로그 글을 **실제 계정에 게시**해요. 인스타와 블로그 환경변수가 모두 필요하고, `POST_KEY`를 정해 두면 비밀번호를 물어요. 테스트: `node ig.test.js`, `node blog.test.js`
 
 ## 블로그 자동 발행 (Blogger)
 

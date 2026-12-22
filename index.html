@@ -132,13 +132,10 @@ h1,h2,h3,h4,p{margin:0}
 .who small{display:flex;align-items:center;gap:5px;color:var(--ink2);font-size:12.5px;font-weight:500;white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .caps{display:flex;align-items:center;gap:10px;height:38px;padding:0 13px;border-radius:999px;flex:none;white-space:nowrap}
-@media (max-width:359px){.jsonbtn span{display:none}.jsonbtn{padding:0 11px}.caps{padding:0 11px}.brand{font-size:21px;gap:6px}.brand .masc{width:28px}}
+@media (max-width:359px){.caps{padding:0 11px}.brand{font-size:21px;gap:6px}.brand .masc{width:28px}}
 .pill{display:inline-flex;align-items:center;gap:4px;font:700 15px var(--f);font-variant-numeric:tabular-nums}
 .pill .ic{width:19px;height:19px}
 .pill.flame .ic{color:var(--brand)}.pill.bolt .ic{color:var(--yel)}
-.jsonbtn{flex:none;border:0;height:38px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font:700 13px var(--f);color:var(--ink2)}
-.jsonbtn .ic{width:17px;height:17px}
-.jsonbtn[aria-pressed=true]{background:var(--ink);color:#fff}
 .bump{animation:bump .55s cubic-bezier(.3,1.6,.5,1)}
 @keyframes bump{40%{transform:scale(1.3)}}
 
@@ -150,8 +147,8 @@ h1,h2,h3,h4,p{margin:0}
 #main[data-tab=chat] .edge-b{height:calc(var(--tbb) + var(--tbh) + 136px);background:linear-gradient(to top,rgba(250,247,244,.95),rgba(250,247,244,.88) 76%,rgba(250,247,244,0));-webkit-mask-image:linear-gradient(to top,#000 80%,transparent);mask-image:linear-gradient(to top,#000 80%,transparent)}
 
 /* floating tab bar */
-#tabs{position:absolute;left:16px;right:16px;max-width:440px;margin:0 auto;bottom:var(--tbb);z-index:20;height:var(--tbh);border-radius:999px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px;--i:0;transition:transform .4s cubic-bezier(.3,1.2,.5,1),opacity .25s}
-.tab-ind{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:999px;background:rgba(255,107,44,.11);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);transform:translateX(calc(var(--i) * 100%));transition:transform .5s cubic-bezier(.3,1.35,.45,1)}
+#tabs{position:absolute;left:16px;right:16px;max-width:440px;margin:0 auto;bottom:var(--tbb);z-index:20;height:var(--tbh);border-radius:999px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:5px;--i:0;transition:transform .4s cubic-bezier(.3,1.2,.5,1),opacity .25s}
+.tab-ind{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:999px;background:rgba(255,107,44,.11);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);transform:translateX(calc(var(--i) * 100%));transition:transform .5s cubic-bezier(.3,1.35,.45,1)}
 .tab{position:relative;z-index:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--ink2);font:600 11.5px var(--f);border-radius:999px;transition:color .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
 .tab:active{transform:scale(.92)}
 .tab i{display:grid;place-items:center;height:26px}
@@ -619,6 +616,80 @@ h1,h2,h3,h4,p{margin:0}
 .qs .btn{justify-self:start}
 .rp-note{margin:8px 22px 8px;font-size:13px;color:var(--ink2);line-height:1.5}
 
+/* find · detail · report cards */
+.x-tag{flex:none;font:600 12px/1.5 var(--f);padding:2px 9px;border-radius:999px;background:var(--bg2);color:var(--ink2);white-space:nowrap}
+.x-tag.go{background:var(--brand-t);color:var(--brand-ink)}.x-tag.new{background:var(--blue-t);color:var(--blue-ink)}
+.x-eye{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 18px 0;color:var(--ink2);font-size:14px;font-weight:600}
+.x-h1{font:800 26px/1.32 var(--f);letter-spacing:-.035em;padding:6px 18px 14px}
+.x-h2{display:flex;align-items:center;gap:8px;font:700 19px/1.4 var(--f);letter-spacing:-.02em;padding:18px 18px 0}
+.x-sub{color:var(--ink2);font-size:14px;padding:0 18px}
+.x-search{display:flex;align-items:center;gap:10px;margin:0 16px;padding:0 18px;height:50px;border-radius:999px;background:rgba(255,255,255,.9);box-shadow:var(--rim),var(--sh-s)}
+.x-search:focus-within{box-shadow:inset 0 0 0 2px var(--brand),var(--sh-s)}
+.x-search .ic{color:var(--ink2)}
+.x-search input{flex:1;height:100%;border:0;background:none;outline:none;font-size:16px}
+.x-row{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
+.x-row::-webkit-scrollbar{display:none}
+.x-row>*{flex:none}
+.x-row .chip{min-height:40px;padding:0 15px;font-size:14.5px}
+.x-row .chip[aria-pressed=true]{background:var(--brand-ink)}
+.x-row .cn-s{width:200px;border-radius:18px;box-shadow:var(--sh-s)}
+.x-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 10px}
+.x-pc{position:relative;display:block;padding:0;border:0;background:none;text-align:left;border-radius:15px}
+.x-pc .cn-s{border-radius:15px;box-shadow:inset 0 0 0 1px var(--line),var(--sh-s)}
+.x-pc.big{grid-area:span 2/span 2}
+.x-pc.big .cn-s{height:100%;aspect-ratio:auto}
+button.x-pc{transition:transform .2s}button.x-pc:active{transform:scale(.97)}
+.x-pc .cn-mh span:last-child{visibility:hidden}.x-pc .cn-meta,.x-rec .cn-meta{display:none}
+.cn-tools{order:1}.ig-live-h .btn,.ai-rp-h .btn{flex:none}
+.x-x{position:absolute;right:6px;bottom:6px;z-index:2;background:var(--ink);color:#fff;font:700 12px/1.5 var(--f);border-radius:999px;padding:2px 9px}
+.x-pc.big .x-x{bottom:auto;top:10px;right:10px;font-size:15px}
+.x-x.lo{background:#fff;color:var(--ink);box-shadow:var(--sh-s)}
+.x-none{grid-column:1/-1;padding:34px 0;text-align:center;color:var(--ink2);font-size:14.5px}
+.x-meta{display:flex;align-items:center;gap:12px;padding:0 18px}
+.x-meta strong{font:800 28px/1 var(--f);color:var(--brand-ink);letter-spacing:-.04em}
+.x-meta>span{font-size:13.5px;color:var(--ink2);line-height:1.4}
+.x-cnt{margin-left:auto;display:flex;gap:14px;font:700 13px var(--f)}
+.x-cnt span{display:grid;justify-items:center;gap:2px}
+.x-why{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;margin:10px 16px 0;padding:14px;border-radius:22px;background:rgba(255,255,255,.86);box-shadow:var(--rim),var(--sh-s);cursor:pointer}
+.x-why>i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--brand-t);color:var(--brand-ink)}
+.x-why b{display:block;font-size:14.5px;line-height:1.45}
+.x-why small{display:block;color:var(--ink2);font-size:13px;line-height:1.45}
+.x-why input{appearance:none;-webkit-appearance:none;position:relative;width:50px;height:30px;margin:0;border-radius:999px;background:#CFC8C2;transition:background .2s;cursor:pointer}
+.x-why input::after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.x-why input:checked{background:var(--ok-d)}.x-why input:checked::after{transform:translateX(20px)}
+#v-detail{padding-bottom:var(--tbb)}
+.x-foot{position:sticky;bottom:var(--tbb);z-index:3;margin:16px 16px 0}
+#main[data-tab=detail] :is(#tabs,.edge-b),#main:is([data-tab=home],[data-tab=learn]) .tab-ind{display:none}
+.x-mid{flex:1;text-align:center;overflow:hidden}
+.x-mid b{display:block;font:700 16px/1.3 var(--f)}.x-mid small{display:block;color:var(--ink2);font-size:12.5px}
+.x-more{flex:none;width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;color:var(--ink2);padding:0}
+.x-ref{display:grid;gap:6px;padding:0 2px}
+.x-ref s{color:var(--ink2);font-size:13.5px}.x-ref b{font-size:15.5px;line-height:1.4}
+.x-ref div{display:flex;flex-wrap:wrap;gap:6px}
+.x-pill{display:inline-flex;align-items:center;gap:4px;background:var(--brand-t);color:var(--brand-ink);font:700 12.5px var(--f);border-radius:999px;padding:5px 10px}
+.x-pill .ic{width:15px;height:15px}
+.x-rec{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;width:calc(100% - 32px);margin:10px 16px 0;padding:14px;border:0;border-radius:24px;background:rgba(255,255,255,.86);box-shadow:var(--rim),var(--sh-s);text-align:left}
+.x-rec .cn-s{border-radius:11px}
+.x-rec>div:not(.cn-s) b{display:block;font-size:15.5px;line-height:1.4;margin-top:4px}
+.x-rec>div:not(.cn-s) small{display:block;color:var(--ink2);font-size:13px;line-height:1.45}
+.x-rec.lg{grid-template-columns:104px minmax(0,1fr)}.x-rec.lg .btn{grid-column:1/-1}
+.x-rec.mine{box-shadow:inset 0 0 0 2px var(--brand),var(--sh-s)}
+.sh-in .x-rec{width:100%;margin:0;padding:0;background:none;box-shadow:none}
+.x-bars{position:relative;display:grid;gap:12px}
+.x-bars::after{content:"";position:absolute;top:0;bottom:0;left:calc(86px + (100% - 86px)*.34);border-left:1.5px dashed var(--ink3)}
+.x-bar{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center}
+.x-bar b{display:block;font-size:14px;line-height:1.35}.x-bar small{color:var(--ink2);font-size:12.5px}
+.x-bar span{display:flex;align-items:center;gap:8px;font:700 13.5px var(--f)}
+.x-bar i{height:20px;border-radius:0 6px 6px 0;background:var(--brand-ink)}.x-bar.z i{background:var(--ink3)}
+.x-fold>summary{display:flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.72);box-shadow:var(--rim),var(--sh-s);font:700 15px var(--f);cursor:pointer;list-style:none}
+.x-fold>summary::-webkit-details-marker{display:none}
+.x-fold>summary>.ic{margin-left:auto;transition:transform .2s}.x-fold[open]>summary>.ic{transform:rotate(180deg)}
+.x-fold .rp-sec{margin-inline:0}.x-fold .rp-h{padding-inline:4px}
+.x-no{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:center;background:var(--bg2);border-radius:16px;padding:11px 14px}
+.x-no .ic{color:var(--ink2)}.x-no b{display:block;font-size:15px}.x-no small{color:var(--ink2);font-size:13.5px}
+.x-menu{display:grid;gap:8px}
+.x-menu .btn{justify-content:flex-start}.x-menu small{margin-left:auto;font-weight:600;font-size:13px;color:var(--ink2)}
+
 /* overlays */
 #px{position:absolute;inset:0;z-index:30;background:var(--mesh);display:flex;flex-direction:column;padding-top:var(--st)}
 .px-top{display:flex;align-items:center;gap:12px;padding:10px 18px 10px 12px}
@@ -801,7 +872,9 @@ h1,h2,h3,h4,p{margin:0}
     <section id="main" hidden>
       <header id="top"></header>
       <div id="views">
-        <div class="view" id="v-home"></div>
+        <div class="view" id="v-find"></div>
+        <div class="view" id="v-detail" hidden></div>
+        <div class="view" id="v-home" hidden></div>
         <div class="view" id="v-chat" hidden>
           <div id="feed" aria-live="polite"></div>
           <form id="composer" autocomplete="off">
@@ -815,10 +888,9 @@ h1,h2,h3,h4,p{margin:0}
       <div class="edge-b" aria-hidden="true"></div>
       <nav id="tabs" class="lg" role="tablist">
         <span class="tab-ind" aria-hidden="true"></span>
-        <button class="tab" role="tab" data-t="home" id="tab-home"><i data-i="home"></i>홈</button>
-        <button class="tab" role="tab" data-t="chat" id="tab-chat"><i data-i="chat"></i>에이전트</button>
-        <button class="tab" role="tab" data-t="learn" id="tab-learn"><i data-i="book"></i>배우기</button>
-        <button class="tab" role="tab" data-t="report" id="tab-report"><i data-i="chart"></i>성과</button>
+        <button class="tab" role="tab" data-t="find" id="tab-find"><i data-i="search"></i>탐색</button>
+        <button class="tab" role="tab" data-t="chat" id="tab-chat"><i data-i="sparkles"></i>만들기</button>
+        <button class="tab" role="tab" data-t="report" id="tab-report"><i data-i="chart"></i>내 성과</button>
       </nav>
     </section>
     <div id="px" hidden></div>
@@ -994,6 +1066,44 @@ const DECQ={
   react:['이 게시물은 어떤 손님을 대상으로 만들었나요?','첫 장면(훅)은 어떤 기준으로 정했나요?','반응이 좋았던 게시물과 아닌 게시물은 뭐가 달랐나요?'],
   prof:['게시물에 프로필로 오게 하는 한 줄(CTA)이 있었나요?','프로필 첫 줄과 링크는 어떻게 설정돼 있나요?','저장·공유를 부르는 장치가 있었나요?'],
   act:['프로필에 위치·영업시간·예약 링크가 잘 보이나요?','네이버 플레이스와 연결돼 있나요?','문의·방문 수는 어떻게 세고 있나요?']};
+// 글이 반응을 얻은 이유: [이름, 아이콘, 설명]
+const REASON={when:['상황 첫 줄','clock','시간이나 상황을 콕 짚으면 “내 얘기네?” 하고 멈춰요.'],how:['과정 공개','camera','순서를 나눠 보여주면 다음 장이 궁금해져요.'],save:['저장할 이유','bookmark','나중에 또 볼 이유를 말해주면 저장해요.'],num:['번호 정리','hash','몇 가지인지 먼저 알면 끝까지 넘겨 봐요.'],me:['솔직한 이야기','smile','실수나 고민을 솔직하게 쓰면 댓글이 달려요.']};
+// 탐색 예시 글. 숫자·양식은 순서대로 같이 쓰고 업종마다 글만 바꾼다: [가게, 윗줄, 제목, 다음 장들, 마지막 장]
+const FSHAPE=[{tpl:'mag',x:5.2,fol:820,cnt:[412,236,31],why:['when','how','save']},{tpl:'bold',x:4.6,fol:640,cnt:[355,98,74],why:['me','how']},{tpl:'list',x:4.1,fol:910,cnt:[298,310,18],why:['num','save']},{tpl:'chat',x:3.4,fol:530,cnt:[201,66,40],why:['when','save']},{tpl:'memo',x:2.9,fol:760,cnt:[177,152,12],why:['num','save']}];
+const FPOST={
+  cafe:[['골목 빵집','만드는 과정','새벽 5시, 크루아상 접는 시간',[['버터를 넣고 세 번 접어요','이때 결이 생겨요.'],['차갑게 쉬게 해요','급하면 결이 무너져요.']],'저장하고 아침에 오세요'],
+    ['작은 케이크집','사장님 이야기','케이크 스무 판을 버렸습니다',[['온도가 2도 높았어요','그날 다 다시 구웠어요.']],'이제 매일 온도를 적어요'],
+    ['모퉁이 빵집','버리기 전에','남은 빵, 버리지 마세요',[['얼려 두기','먹을 만큼 나눠서요.'],['살짝 굽기','겉이 다시 바삭해져요.'],['수프에 넣기','딱딱해도 맛있어요.']],'저장하고 주말에 해 보세요'],
+    ['2층 카페','이럴 때','월요일 2시, 커피로 안 될 때',[['달콤한 걸 같이 드세요','조금이면 돼요.']],'저장하고 월요일에 꺼내 보세요'],
+    ['햇살 제빵소','처음이라면','빵집 처음 가면 이 3가지부터',[['오늘 나온 빵','제일 먼저 물어보세요.'],['기본 식빵','그 집 솜씨가 보여요.'],['사장님 추천','취향을 말하면 골라줘요.']],'저장하고 가기 전에 보세요']],
+  food:[['골목 국밥집','만드는 과정','새벽 6시, 육수 불 올리는 시간',[['뼈를 세 번 씻어요','국물이 맑아져요.'],['네 시간 기다려요','서두르면 깊은 맛이 안 나요.']],'저장하고 점심에 오세요'],
+    ['작은 분식집','사장님 이야기','떡볶이 양념을 열 번 바꿨습니다',[['너무 달았어요','손님 말을 듣고 줄였어요.']],'이제야 마음에 들어요'],
+    ['시장 밥집','한 번 더','남은 찌개, 이렇게 드세요',[['밥 볶기','국물을 조금만 남기세요.'],['면 넣기','마지막에 3분만요.'],['두부 더하기','간이 순해져요.']],'저장하고 저녁에 해 보세요'],
+    ['2층 파스타집','이럴 때','금요일 7시, 줄 서기 싫을 때',[['조금 일찍 오세요','6시 반이면 한결 여유로워요.']],'저장하고 금요일에 꺼내 보세요'],
+    ['한그릇 식당','처음이라면','혼밥이 처음이면 이 3가지부터',[['창가 자리','마음이 편해요.'],['1시 이후','한결 조용해요.'],['정식 메뉴','고민이 줄어요.']],'저장하고 가기 전에 보세요']],
+  beauty:[['골목 네일샵','준비하는 과정','밤 9시, 내일 아트 준비하는 시간',[['색을 세 번 섞어요','피부톤에 맞춰요.'],['팁에 먼저 그려요','실수를 줄여요.']],'저장하고 예약 때 보여주세요'],
+    ['작은 미용실','원장님 이야기','앞머리를 너무 짧게 잘랐습니다',[['묻지 않고 잘랐어요','그 뒤로 세 번 확인해요.']],'이제 먼저 여쭤봐요'],
+    ['모퉁이 네일','집에서도','젤네일, 오래 가게 하세요',[['오일 바르기','자기 전 한 번이면 돼요.'],['장갑 끼기','설거지할 때만요.'],['뜯지 않기','손톱이 얇아져요.']],'저장하고 오늘 해 보세요'],
+    ['2층 헤어숍','이럴 때','월요일 아침, 머리가 안 살 때',[['뿌리부터 말리세요','방향만 바꿔도 달라요.']],'저장하고 월요일에 꺼내 보세요'],
+    ['햇살 살롱','처음이라면','염색이 처음이면 이 3가지부터',[['사진 가져오기','말보다 정확해요.'],['지난 시술 말하기','색이 달라질 수 있어요.'],['시간 넉넉히','여유 있게 잡으세요.']],'저장하고 예약 전에 보세요']],
+  maker:[['골목 도자기','만드는 과정','새벽 6시, 가마 여는 시간',[['천천히 식혀요','급하면 금이 가요.'],['하나씩 두드려요','소리로 확인해요.']],'저장하고 선물할 때 보세요'],
+    ['작은 캔들 공방','사장님 이야기','캔들 서른 개를 버렸습니다',[['향이 약했어요','그날 다시 부었어요.']],'이제 하루 먼저 켜 봐요'],
+    ['모퉁이 과일청','한 병이면','과일청, 이렇게 드세요',[['탄산수에 타기','한 숟갈이면 돼요.'],['요거트에 얹기','설탕이 필요 없어요.'],['샐러드에 뿌리기','드레싱이 돼요.']],'저장하고 주말에 해 보세요'],
+    ['2층 가죽 공방','이럴 때','생일 3일 전, 선물 못 골랐을 때',[['이름을 새기세요','작은 것도 특별해져요.']],'저장하고 생일 전에 꺼내 보세요'],
+    ['햇살 목공방','처음이라면','나무 그릇 처음 쓰면 이 3가지부터',[['기름 먹이기','한 달에 한 번요.'],['바로 닦기','물에 담가 두지 마세요.'],['그늘에 말리기','햇빛에 갈라져요.']],'저장하고 쓰기 전에 보세요']],
+  shop:[['골목 옷가게','준비하는 과정','밤 11시, 내일 보낼 옷 다리는 시간',[['단추를 다시 봐요','느슨하면 꿰매요.'],['한 벌씩 접어요','구김 없이 도착해요.']],'저장하고 주말에 골라 보세요'],
+    ['작은 니트숍','사장님 이야기','니트 마흔 벌을 돌려보냈습니다',[['목이 따가웠어요','직접 입고 알았어요.']],'이제 먼저 입어 봐요'],
+    ['모퉁이 옷장','오래 입으려면','니트, 늘어나지 않게 하세요',[['접어서 두기','옷걸이는 피하세요.'],['뒤집어 빨기','보풀이 줄어요.'],['눕혀 말리기','모양이 남아요.']],'저장하고 세탁 전에 보세요'],
+    ['오늘의 옷','이럴 때','월요일 아침, 입을 옷이 없을 때',[['위아래 색을 맞추세요','고민이 반으로 줄어요.']],'저장하고 월요일에 꺼내 보세요'],
+    ['햇살 셀렉트','처음이라면','온라인으로 옷 살 때 이 3가지부터',[['내 옷 재 보기','잘 맞는 옷이 기준이에요.'],['소재 보기','계절을 먼저 생각하세요.'],['후기 사진','실제 색이 보여요.']],'저장하고 사기 전에 보세요']],
+  edu:[['골목 영어교실','준비하는 과정','밤 10시, 내일 수업 준비하는 시간',[['아이마다 문제를 골라요','어제 틀린 것부터요.'],['짧은 편지를 써요','잘한 점을 꼭 적어요.']],'저장하고 상담 때 물어보세요'],
+    ['작은 수학학원','선생님 이야기','제 설명이 너무 어려웠습니다',[['아이가 고개만 끄덕였어요','그날 교재를 다시 썼어요.']],'이제 아이가 먼저 설명해요'],
+    ['모퉁이 공부방','오늘 밤부터','단어, 외우고 잊지 않게 하세요',[['자기 전 다섯 개','많으면 지쳐요.'],['문장으로 말하기','뜻이 오래 남아요.'],['다음 날 다시','1분이면 돼요.']],'저장하고 오늘 밤 해 보세요'],
+    ['2층 미술학원','이럴 때','일요일 저녁, 숙제가 밀렸을 때',[['제일 쉬운 것부터','시작이 빨라져요.']],'저장하고 일요일에 꺼내 보세요'],
+    ['햇살 코딩학원','처음이라면','학원 처음 고르면 이 3가지부터',[['수업 직접 보기','분위기가 보여요.'],['한 반 인원','몇 명인지 물어보세요.'],['보강 규칙','미리 알면 편해요.']],'저장하고 상담 전에 보세요']]
+};
+// 내 성과의 예시 막대: [이유, 글 수, 평소 대비 배수]
+const RBARS=[['과정 공개',2,2.1],['상황 첫 줄',2,1.8],['저장할 이유',3,1.7],['번호 정리',1,.8],['특징 없는 글',2,.2]];
 const LESSON={
   targeting:{Lesson:{title:'타게팅 = 손님 한 명을 정하는 것',body:'모두에게 하는 말은 아무에게도 안 닿아요. 한 사람을 또렷하게 그릴수록 글 쓰기가 쉬워지고 반응이 올라가요.',example:'"맛있는 빵집"보다 "퇴근길 직장인을 위한 빵집"',icon:'target',xp:5,concept:'targeting'}},
   channel:{Lesson:{title:'채널은 손님이 이미 있는 곳',body:'좋은 채널은 사장님이 좋아하는 곳이 아니라 손님이 매일 들르는 곳이에요. 처음엔 1~2개만 꾸준히!',example:'동네 손님 → 지도·검색 / 20~30대 → 짧은 영상',icon:'megaphone',xp:5,concept:'channel'}},
@@ -1002,7 +1112,7 @@ const LESSON={
 
 /* ───────── state ───────── */
 const KEY='marketok.v1';
-const fresh=()=>({v:1,onb:0,biz:{type:'',name:'',worries:[],level:'',goal:5},xp:0,today:0,day:'',streak:0,ans:{},persona:null,channels:[],post:{},miles:[],learned:[],badges:[],chat:[],tab:'home',sound:true,json:false,dec:{reach:5000,react:120,prof:40,act:3},px:null,nid:0,variant:0,miss:[],mem:{profile:{product:'',spec:'',strength:'',pitch:''},facts:[],prefs:{tones:{},fmts:{}}},memAsked:false});
+const fresh=()=>({v:1,onb:0,biz:{type:'',name:'',worries:[],level:'',goal:5},xp:0,today:0,day:'',streak:0,ans:{},persona:null,channels:[],post:{},miles:[],learned:[],badges:[],chat:[],posts:[],tab:'find',sound:true,json:false,dec:{reach:5000,react:120,prof:40,act:3},px:null,nid:0,variant:0,miss:[],mem:{profile:{product:'',spec:'',strength:'',pitch:''},facts:[],prefs:{tones:{},fmts:{}}},memAsked:false});
 let S=fresh();
 const BE_URL=(()=>{try{const q=new URLSearchParams(location.search).get('be');if(q!==null){const v=q.replace(/\/+$/,'');if(v)localStorage.setItem('marketok.be',v);else localStorage.removeItem('marketok.be');return v}const ls=localStorage.getItem('marketok.be');if(ls)return ls.replace(/\/+$/,'')}catch(e){}return ''})();
 async function beFetch(path,body,timeoutMs=20000){
@@ -1179,6 +1289,11 @@ phIn.onchange=async()=>{const fs=[...phIn.files].slice(0,5);phIn.value='';if(!fs
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const TY=()=>TYPES[S.biz.type]||TYPES.cafe;
 const NAME=()=>S.biz.name||'우리 가게';
+// 제목에 넣을 짧은 상품 이름. 자동 채우기로 문장이 통째로 들어온 경우엔 '대표 메뉴'처럼 부른다
+const PROD=()=>{
+  const v=String(S.mem?.profile?.product||'').split(/,(?!\d)|[/·]/)[0].replace(/\([^)]*\)?/g,'').replace(/^대표\s*(메뉴|상품|시술|작품|수업)[은는]?\s+/,'').trim();
+  return !v?TY().product:v.length<=18?v:{beauty:'대표 시술',maker:'대표 작품',shop:'대표 상품',edu:'대표 수업'}[S.biz.type]||'대표 메뉴';
+};
 // 10대(학생)는 출퇴근 대신 등하굣길로 말한다
 const MOMENT_TEEN={'평일 아침':'등굣길','점심시간':'쉬는 시간','퇴근길 저녁':'하굣길','주말':'주말'};
 const momentOf=(when,age)=>(age==='10대'?MOMENT_TEEN:MOMENT)[when];
@@ -1324,7 +1439,7 @@ const CAT={
 };
 function cnSlide(tpl,s,i,n,o){
   const kind=i===0?'cv':i===n-1?'ct':'pt';
-  const pic=kind==='ct'?'':PH.length?`<img src="${PH[i%PH.length]}" alt="">`:(kind==='cv'?postArt(o.art):'');
+  const pic=kind==='ct'?'':PH.length&&!o.ex?`<img src="${PH[i%PH.length]}" alt="">`:(kind==='cv'?postArt(o.art):'');
   const P=pic?`<div class="cn-pic">${pic}</div>`:'',k=esc(s.k||''),t=esc(s.t||''),b=s.b?`<p>${esc(s.b)}</p>`:'',no=String(i).padStart(2,'0'),st=esc(o.store||'');
   const R={
     bold:()=>`<div class="cn-tx"><span class="cn-k">${kind==='cv'?k:kind==='ct'?st:'POINT '+no}</span><h5><mark>${t}</mark></h5>${b}</div>${P}`,
@@ -1338,6 +1453,7 @@ function cnSlide(tpl,s,i,n,o){
 }
 CAT.TplCards=(p,c,id)=>{const s=sel(c,p.selections?.path);return `<div class="tpls">${p.options.map(o=>`<button class="tpl" data-mc="${id}" data-v="${esc(o.value)}" aria-pressed="${s.includes(o.value)}">${o.tag?`<em>${esc(o.tag)}</em>`:''}${cnSlide(o.value,p.sample,0,5,{...p,thumb:1})}<b>${esc(L(o.label))}</b><small>${esc(o.sub||'')}</small></button>`).join('')}</div>`};
 CAT.CardNews=(p,c)=>{const tpl=(c.m.dm['/tpl']||[])[0]||p.tpl||'bold',n=p.slides.length;return `<div class="cn"><div class="cn-tools"><div class="cn-tpls" role="group" aria-label="카드뉴스 양식">${TPLS.map(x=>`<button class="chip" data-tpl="${x.value}" aria-pressed="${x.value===tpl}">${esc(x.label)}</button>`).join('')}</div><div class="cn-ph"><button class="btn ghost" data-ph="pick">${I('camera')}<span>${PH.length?`사진 바꾸기 · ${PH.length}장`:'내 가게 사진 넣기'}</span></button>${PH.length?`<button class="btn ghost" data-ph="clear" aria-label="사진 빼기">${I('x')}</button>`:'<small>최대 5장 · 고른 순서대로 들어가요</small>'}</div></div><div class="post cn-post"><div class="post-h"><span class="post-av">${I(TY().icon)}</span><b>${esc(p.store)}</b><span class="more">${I('more')}</span></div><div class="cn-view"><div class="cn-track">${p.slides.map((s,i)=>cnSlide(tpl,s,i,n,p)).join('')}</div><span class="cn-cnt">1/${n}</span></div><div class="post-act">${I('heart')}${I('chat')}${I('send')}<span class="cn-dots">${p.slides.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</span>${I('bookmark')}</div><div class="post-cap"><b>${esc(p.store)}</b>${esc(p.caption).replace(/\n/g,'<br>')}</div><div class="post-tags">${(p.tags||[]).map(t=>'#'+esc(t)).join(' ')}</div>${postFootHTML(p)}</div></div>`};
+CAT.Ref=p=>`<div class="x-ref"><s>${esc(p.from)}</s><b>→ ${esc(p.to)}</b><div>${(p.on||[]).filter(k=>REASON[k]).map(k=>`<span class="x-pill">${I(REASON[k][1])}${REASON[k][0]}</span>`).join('')}</div></div>`;
 const INTERACTIVE=new Set(['MultipleChoice','Quiz','Lesson','ScoreList','ChoiceCards','TplCards','Checklist']);
 const isInteractive=c=>{const t=Object.keys(c.component)[0];return INTERACTIVE.has(t)||(t==='Button'&&!c.component.Button.keep)};
 const renderSurface=m=>node('root',{m,map:cmap(m)});
@@ -1355,7 +1471,7 @@ function appendItem(it){feed.insertAdjacentHTML('beforeend',itemHTML(it));scroll
 function typingOn(){const el=document.createElement('div');el.className='msg typing';el.innerHTML=`<div class="av">${mascot('happy','')}</div><div class="say" aria-label="입력 중"><span></span><span></span><span></span></div>`;feed.appendChild(el);scrollToEl(el);return el}
 function addAgent(say,tree,opt={}){
   const m={who:'agent',sid:'s'+(++S.nid),say,ai:!!opt.ai,dm:opt.dm||{},done:false};
-  if(tree){const comps=toA2UI(tree);m.msgs=[{surfaceUpdate:{surfaceId:m.sid,components:comps}},{beginRendering:{surfaceId:m.sid,root:'root'}}];m.wait=comps.some(isInteractive)}
+  if(tree){const comps=toA2UI(tree);m.msgs=[{surfaceUpdate:{surfaceId:m.sid,components:comps}},{beginRendering:{surfaceId:m.sid,root:'root'}}];m.wait=!opt.free&&comps.some(isInteractive)}
   S.chat.push(m);appendItem(m);save();return m;
 }
 async function bot(say,tree,opt={}){const tw=typingOn();await sleep(RM?120:Math.min(1250,420+say.length*16));tw.remove();return addAgent(say,tree,opt)}
@@ -1417,6 +1533,7 @@ async function saveCardPng(m,el){
 function act(m,a,label,el,srcId){
   if(!a)return;
   const ctx=resolve(a.context||{},m);
+  if(m.dm['/post'])Object.assign(S.post,m.dm['/post']);
   if(a.name==='copy')return copyText(String(ctx.text||''));
   if(a.name==='goto')return go(ctx.tab);
   if(a.name==='igpost')return igPost(m,el);
@@ -1510,7 +1627,19 @@ function scoreChannels(){
     {id:'shorts',name:'유튜브 쇼츠',icon:'play',score:38+((has('10대')||has('20대'))?22:0)+(t==='shop'?10:0),why:'짧은 영상 하나로 새로운 손님에게 닿아요'}];
   return L2.map(x=>({...x,score:Math.max(28,Math.min(96,x.score))})).sort((a,b)=>b.score-a.score);
 }
-function tplPost(v,note=''){
+// 고른 글(ref)의 켠 이유만 써서 만드는 기본 문구. 업종을 타지 않는 말만 쓴다
+function refCopy(ref,v,{open,memNote,fStr,fSpec,fPitch}){
+  const on=k=>ref.on.includes(k),P=PROD(),mo=MO(),p=S.persona||buildPersona();
+  const topic=on('num')?'알아두면 좋은 3가지':on('how')?(on('me')?'꾸밈없는 준비 과정':'준비하는 과정'):on('me')?'솔직한 이야기':on('when')?'생각날 때':'저장해 두면 좋은 이야기';
+  const hook=[on('when')?`${mo}, ${P} ${topic}`:`${P}, ${topic}`,`${P} ${topic}, ${on('when')?`${mo}에 보세요`:'하나씩 보여드려요'}`,`${NAME()}의 ${P} ${topic}`][v%3];
+  const pts=on('num')?[['누구에게 좋아요?','이런 분께 추천해요',`${j(p.goal,'을','를')} 찾는 분께 잘 맞아요.`],['처음인데 괜찮아요?','처음이면 편하게 물어보세요',fPitch||'무엇이 맞을지 함께 골라 드려요.'],['뭘 확인해요?','오기 전에 확인해요',fSpec||'자세한 안내는 프로필에 있어요.']]
+    :on('how')?[['처음엔 뭘 해요?','먼저 꼼꼼히 준비해요',fStr||'서두르지 않고 순서대로 해요.'],['그다음은요?','하나씩 직접 확인해요','작은 부분까지 다시 살펴봐요.'],['언제 만나요?','준비를 마치면 만나요',fSpec||`${mo}에 만날 수 있게 준비해 둘게요.`]]
+    :[['왜 시작했어요?',on('me')?'솔직하게 말할게요':'이런 마음으로 준비해요',fPitch||'한 분 한 분을 떠올리며 준비해요.'],['뭐가 달라요?','이 점을 가장 신경 써요',fStr||'기본을 지키는 일이에요.'],['언제 만나요?','이럴 때 찾아 주세요',fSpec||`${mo}에 떠오르면 편하게 찾아 주세요.`]];
+  const line=on('num')?`${P}, 알아두면 좋은 점을 세 가지로 담았어요.`:on('how')?`${j(P,'을','를')} 준비하는 과정을 순서대로 담았어요.${on('me')?' 꾸미지 않고 그대로 적었어요.':''}`:on('me')?`${P} 이야기를 꾸미지 않고 적었어요.`:`${NAME()}의 ${P} 이야기를 담았어요.`;
+  const cta=on('save')?`저장해 두고 ${mo}에 꺼내 보세요.`:'궁금한 점은 편하게 물어보세요.';
+  return {hook,pts,cta,sub:on('num')?'하나씩 넘겨 보세요':on('how')?'처음부터 순서대로':`${NAME()} 이야기`,k:on('when')?`${mo}에 보는 글`:NAME(),caption:[on('when')?open:`안녕하세요, ${NAME()}입니다.`,memNote?`${line} (${memNote})`:line,cta].join('\n')};
+}
+function tplPost(v,note='',ref=null){
   const ty=TY(),facts=memFactsList(),prod=String(S.mem?.profile?.product||'').trim(),P=prod||ty.product,mo=MO(),ct=S.post.type||'behind',tone=S.post.tone||'다정하게';
   const fStr=String(S.mem?.profile?.strength||'').trim(),fPitch=String(S.mem?.profile?.pitch||'').trim(),fSpec=String(S.mem?.profile?.spec||'').trim(),fExtra=String(S.mem?.facts?.[0]?.value||S.mem?.facts?.[0]?.a||'').trim();
   const cleanNote=String(note||'').trim();
@@ -1530,6 +1659,8 @@ function tplPost(v,note=''){
     review:[['진짜 후기예요?','"또 올게요" 그 한마디','단골손님이 남겨주신 후기가 하루를 버티게 해줘요.'],['뭐가 제일 인기예요?',`손님들이 고른 ${P}`,`처음 오신 분들이 가장 많이 찾는 건 역시 ${j(P,'이에요','예요')}.`],['사장님 마음은요?','그 마음에 보답할게요',fExtra||'받은 만큼 더 정성껏 준비해서 기다릴게요.']],
     event:[['무슨 혜택이에요?',`${mo} 손님께 작은 선물`,'이번 주에 오시는 분들께 작은 선물을 준비했어요.'],['어떻게 받아요?','참여 방법은 간단해요','이 게시물을 저장해서 계산할 때 보여주세요.'],['언제까지예요?','이번 주까지만 해요',fSpec||'준비한 수량이 끝나면 일찍 마감될 수 있어요.']]}[ct];
   const sub={behind:`${N}의 하루를 처음 공개해요`,new:`${N} 새 소식`,review:'손님이 직접 남긴 이야기',event:`이번 주 ${N} 소식`}[ct];
+  const rc=ref&&refCopy(ref,v,{open,memNote,fStr,fSpec,fPitch});
+  if(rc)return {hook:rc.hook,caption:rc.caption,tags,shots,slides:[{k:rc.k,t:rc.hook,b:rc.sub},...rc.pts.map(([q,t,b])=>({q,t,b})),{t:rc.cta,b:`${N}에서 기다릴게요`}],blog:null,ai:false,usedFacts:facts.slice(0,3)};
   const slides=[{k:j(p.job,'이라면','라면'),t:hooks[ct][v%3],b:sub},...pts.map(([q,t,b])=>({q,t,b})),{t:cta,b:`${N}에서 기다릴게요`}];
   const blog={
     title:`${mo}에 딱 맞는 ${N} ${P} 이야기`,
@@ -1570,13 +1701,14 @@ async function aiJSON(prompt,kind='post',meta={},image=null){
   }catch(e){return null}finally{clearTimeout(tm)}
 }
 async function genPost(v,image=null,note=''){
-  const facts=memFactsList(),base=tplPost(v,note);
+  const facts=memFactsList(),ref=S.post.ref||null,base=tplPost(v,note,ref);
   if(canAI()){
     const p=S.persona||buildPersona(),ct=CTYPES.find(c=>c.value===S.post.type);
     const factBlock=facts.length?`\n가게 실제 정보(우선 반영):\n${facts.map(f=>`- ${f.label}: ${f.value}`).join('\n')}`:'';
     const prefBlock=Object.keys(S.mem?.prefs?.tones||{}).length?`\n선호 말투 기록: ${Object.entries(S.mem.prefs.tones).map(([k,n])=>`${k}(${n}회)`).join(', ')}`:'';
     const noteLine=String(note||'').trim()?`\n사진과 함께 적은 특징/메모: ${String(note).trim()}`:'';
     const imgNote=(image?'\n첨부된 실제 사진의 제품·분위기·색감·현장 특징을 직접 읽고 문구에 구체적으로 반영한다.':'')+noteLine;
+    const refBlock=ref?`\n참고 글 제목: "${ref.t}"\n이번 글에 넣을 점(이것만 쓴다): ${ref.on.map(k=>`${REASON[k][0]}(${REASON[k][2]})`).join(' / ')}\n${ref.fix?'참고 글은 반응이 없던 우리 가게 글이다. 위에 적은 점을 넣어 새로 쓴다.':'참고 글에서는 구성과 말하는 방식만 빌린다. 문장·가게 이름·상품·시간은 베끼지 않고 우리 가게 업종과 상품에 맞게 새로 쓴다.'} 사장님이 알려주지 않은 사연·실수·시간은 지어내지 않는다.`:'';
     if(S.post.fmt==='blog'){
       const rb=await aiJSON(`작은 가게의 네이버 블로그 글을 써줘.
 업종: ${TY().label} / 가게 이름: ${NAME()} / 주력 상품: ${S.mem?.profile?.product||TY().product}
@@ -1595,8 +1727,8 @@ JSON 하나만 출력: {"title":"검색용 제목 32자 이내","intro":"도입 
     const r=await aiJSON(`작은 가게의 SNS 게시물 문구를 써줘.
 업종: ${TY().label} / 가게 이름: ${NAME()} / 주력 상품: ${S.mem?.profile?.product||TY().product}
 대표 손님: ${p.name}(${p.age}세, ${p.job}). 주로 ${S.ans.when||'퇴근길 저녁'}에 옴. 원하는 것: ${p.goal}. 불편한 것: ${p.pain}
-채널: ${S.channels.map(chName).join(', ')||'인스타그램 릴스'} / 콘텐츠 종류: ${ct?ct.label:'만드는 과정'} / 말투: ${S.post.tone||'다정하게'} / 변형 번호: ${v}${factBlock}${prefBlock}${imgNote}
-규칙: 첫 줄에 손님의 상황을 넣어 멈추게 하고(훅), 마지막 줄은 구체적인 행동 유도(CTA). 가게 실제 정보가 있다면 자연스럽게 녹인다. 과장·허위 표현과 이모지는 쓰지 않는다. 실제로 없는 할인율·수치를 지어내지 않는다.
+채널: ${S.channels.map(chName).join(', ')||'인스타그램 릴스'} / 콘텐츠 종류: ${ref?ref.on.map(k=>REASON[k][0]).join('·'):ct?ct.label:'만드는 과정'} / 말투: ${S.post.tone||'다정하게'} / 변형 번호: ${v}${factBlock}${prefBlock}${imgNote}${refBlock}
+규칙: ${ref&&!ref.on.includes('when')?'첫 줄은 이번 글에 넣을 점으로 멈추게 하고(훅)':'첫 줄에 손님의 상황을 넣어 멈추게 하고(훅)'}, 마지막 줄은 구체적인 행동 유도(CTA). 가게 실제 정보가 있다면 자연스럽게 녹인다. 과장·허위 표현과 이모지는 쓰지 않는다. 실제로 없는 할인율·수치를 지어내지 않는다.
 JSON 하나만 출력: {"slides":[{"k":"표지 위 작은 문구 12자 이내","t":"표지 제목, hook과 같게","b":"표지 부제 20자 이내"},{"q":"손님이 물을 법한 질문 15자 이내","t":"카드 제목 16자 이내","b":"설명 40자 이내"},{"q":"","t":"","b":""},{"q":"","t":"","b":""},{"t":"마지막 카드 CTA 16자 이내","b":"보조 문구 20자 이내"}],"hook":"이미지 위에 올릴 18자 이내 문구","caption":"본문 3~4줄, 줄바꿈은 \\n","tags":["# 없이 해시태그 6개"],"shots":[{"title":"장면 이름 8자 이내","tip":"촬영 팁 20자 이내"},{"title":"","tip":""},{"title":"","tip":""}]}`,'post',{storeKey:storeKey(),facts,prefs:S.mem.prefs,biz:S.biz,post:S.post},image);
     if(r&&typeof r.hook==='string'&&typeof r.caption==='string'){
       const sh=Array.isArray(r.shots)?r.shots.filter(x=>x&&x.title).slice(0,3).map(x=>({title:clip(x.title,16),tip:clip(x.tip,40)})):[];
@@ -1611,13 +1743,15 @@ const quizTarget=()=>{const p=S.persona||buildPersona(),P=TY().product,mo=MO();r
 const quizChannel=()=>({Quiz:{q:'처음 시작할 때, 채널은 몇 개가 좋을까요?',options:['보이는 곳 전부 다','1~2개에 집중','매주 바꿔가며'],answer:1,why:'꾸준히 올리는 게 제일 중요해요. 채널이 많으면 금방 지쳐요. 익숙해지면 하나씩 늘려요.',concept:'channel'}});
 const quizMeasure=()=>({Quiz:{q:'많이 봤는데 방문이 적어요. 먼저 고칠 곳은?',options:['광고비를 두 배로','프로필의 위치·영업시간','게시물을 매일 올리기'],answer:1,why:'이미 많이 봤는데 안 오는 거라면, 오는 길이 막힌 거예요. 마지막 층(행동)부터 고쳐요.',concept:'funnel'}});
 const planTree=cur=>({Plan:{steps:STAGES.map((s,i)=>({label:s.label,sub:s.sub,icon:s.icon,state:i<cur?'done':i===cur?'now':''}))}});
-function genCard(){const el=document.createElement('div');el.className='msg';el.innerHTML=`<div class="gen" style="grid-column:1/-1">${mascot('think','')}<div><b>${canAI()?'AI 뿌뿌가':'뿌뿌가'} ${esc(S.persona?.name||'손님')} 님에게 쓰는 중…</b><div class="sk"></div><div class="sk" style="width:80%"></div><div class="sk" style="width:60%"></div></div></div>`;feed.appendChild(el);scrollToEl(el);return el}
+function genCard(){const el=document.createElement('div');el.className='msg';el.innerHTML=`<div class="gen" style="grid-column:1/-1">${mascot('think','')}<div><b>${canAI()?'AI 뿌뿌가':'뿌뿌가'} ${S.persona?`${esc(S.persona.name)} 님`:'우리 손님'}에게 쓰는 중…</b><div class="sk"></div><div class="sk" style="width:80%"></div><div class="sk" style="width:60%"></div></div></div>`;feed.appendChild(el);scrollToEl(el);return el}
 
+// 카드마다 자기 글을 갖고 있어야 예전 카드의 올리기 버튼이 다른 글을 올리지 않는다 (act에서 되돌려 놓는다)
+const postSnap=()=>{const {hook,caption,tags,slides,blog,fmt,ref}=S.post;return {hook,caption,tags,slides,blog,fmt,ref}};
 const AG={
   async intro(){
     await bot('사장님, 반가워요! 저는 마케팅 에이전트 뿌뿌예요.');
     const extra=S.biz.level==='agency'||S.biz.worries.includes('agency')?'대행사가 하던 일을 4단계로 쪼개서':'마케팅을 4단계로 쪼개서';
-    await bot(`${extra} 같이 해볼 거예요. 하면서 저절로 배워져요.`,Card(planTree(0),T(`하루 ${S.biz.goal}분이면 충분해요. 오늘은 1단계부터!`,'caption'),Btn('좋아요, 시작할게요','start',{},{icon:'arrowR'})));
+    await bot(`${extra} 같이 해볼 거예요. 하면서 저절로 배워져요.`,Card(planTree(0),T(`하루 ${S.biz.goal}분이면 충분해요. 마음에 드는 글을 골라 바로 만들어도 돼요.`,'caption'),Btn('반응 터진 글 보고 만들기','goto',{tab:'find'},{keep:true,icon:'search'}),Btn('1단계부터 배우면서 할게요','start',{},{style:'ghost',icon:'arrowR'})));
   },
   async start(){await AG.ask_age()},
   async ask_age(){await bot('우리 가게에 제일 자주 오는 손님, 몇 살쯤이에요?',Col(T('최대 2개까지 고를 수 있어요','caption'),MC('/age',['10대','20대','30대','40대','50대 이상'],2),Btn('다음','age',{sel:{path:'/age'}},{needs:'/age'})))},
@@ -1666,14 +1800,16 @@ const AG={
   async hook_lesson(){await bot('만들기 전에 꼭 알아야 할 한 가지!',LESSON.hook)},
   async ask_tone(){await bot('어떤 말투가 우리 가게다워요?',Col(MC('/tone',TONES,1),Btn('문구 만들어줘','make',{sel:{path:'/tone'}},{needs:'/tone',icon:'sparkles'})))},
   async make({sel}){if(sel&&sel[0])S.post.tone=sel[0];await AG.render_post()},
-  async remake(){S.variant=(S.variant||0)+1;await AG.render_post()},
-  async render_post(image=null,note=''){
+  async remake({ref}={}){S.variant=(S.variant||0)+1;if(ref)S.post.fmt='card';await AG.render_post(null,'',ref||null)},
+  // ref: 탐색·내 성과에서 고른 글과 켠 이유. 없으면 이전에 고른 글을 지운다
+  async render_post(image=null,note='',ref=null){
+    S.post.ref=ref;
     const g0=genCard(),t0=Date.now();const g=await genPost(S.variant||0,image,note);await sleep(Math.max(0,(RM?200:1400)-(Date.now()-t0)));g0.remove();
     Object.assign(S.post,{hook:g.hook,caption:g.caption,tags:g.tags,slides:g.slides||null,blog:g.blog||null});save();
-    const say=g.ai?(image?'AI가 방금 올린 사진을 보고 써봤어요.':'AI가 우리 가게 말투로 써봤어요.'):`${S.persona?.name||'손님'} 님을 떠올리며 써봤어요.`,acts=[Row(Btn('문구 복사','copy',{text:S.post.fmt==='blog'?blogText(g.blog):fullText(g)},{style:'ghost',keep:true,icon:'copy'}),Btn('다른 버전','remake',{},{style:'ghost',icon:'refresh'})),...(S.post.fmt==='blog'?[]:[Btn('카드 이미지 저장','savecard',{},{style:'ghost',keep:true,icon:'camera'})]),Btn('우리 가게 더 알려주기','ask_next_q',{},{style:'ghost',keep:true,icon:'sparkles'}),Btn('좋아요, 이걸로 할게요','post_ok',{},{icon:'check'})];
-    if(S.post.fmt==='blog')return bot(say+' 바로 발행하거나, 복사해서 네이버 블로그에 붙여넣을 수 있어요.',Col({BlogPreview:blogProps(g)},Btn('블로그에 바로 올리기','blogpost',{blog:g.blog},{keep:true,style:'blue',icon:'send'}),Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'ghost',icon:'arrowR'}),...acts),{ai:g.ai});
-    if(S.post.fmt==='card')return bot(say+' 옆으로 넘겨보세요.',Col({CardNews:{store:NAME(),handle:NAME().replace(/\s/g,''),art:S.biz.type||'cafe',tpl:S.post.tpl||'bold',slides:g.slides,caption:g.caption,tags:g.tags,ai:g.ai,usedFacts:g.usedFacts||[]}},...acts),{ai:g.ai});
-    await bot(say,Col({PostPreview:postProps(g)},{Storyboard:{shots:g.shots}},...acts),{ai:g.ai});
+    const o={ai:g.ai,free:!!ref,dm:{'/post':postSnap()}},say=g.ai?(image?'AI가 방금 올린 사진을 보고 써봤어요.':'AI가 우리 가게 말투로 써봤어요.'):`${S.persona?`${S.persona.name} 님`:'우리 손님'}을 떠올리며 써봤어요.`,acts=[Row(Btn('문구 복사','copy',{text:S.post.fmt==='blog'?blogText(g.blog):fullText(g)},{style:'ghost',keep:true,icon:'copy'}),Btn('다른 버전','remake',{ref},{style:'ghost',icon:'refresh'})),...(S.post.fmt==='blog'?[]:[Btn('카드 이미지 저장','savecard',{},{style:'ghost',keep:true,icon:'camera'})]),Btn('우리 가게 더 알려주기','ask_next_q',{},{style:'ghost',keep:true,icon:'sparkles'}),Btn(ref?'인스타에 올리기':'좋아요, 이걸로 할게요','post_ok',{},{icon:ref?'send':'check'})];
+    if(S.post.fmt==='blog')return bot(say+' 바로 발행하거나, 복사해서 네이버 블로그에 붙여넣을 수 있어요.',Col({BlogPreview:blogProps(g)},Btn('블로그에 바로 올리기','blogpost',{blog:g.blog},{keep:true,style:'blue',icon:'send'}),Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'ghost',icon:'arrowR'}),...acts),o);
+    if(S.post.fmt==='card')return bot(say+' 옆으로 넘겨보세요.',Col(...(ref?[{Ref:{from:ref.t,to:g.hook,on:ref.on}}]:[]),{CardNews:{store:NAME(),handle:NAME().replace(/\s/g,''),art:S.biz.type||'cafe',tpl:S.post.tpl||'bold',slides:g.slides,caption:g.caption,tags:g.tags,ai:g.ai,usedFacts:g.usedFacts||[]}},...acts),o);
+    await bot(say,Col({PostPreview:postProps(g)},{Storyboard:{shots:g.shots}},...acts),o);
   },
   async post_ok(c,m,el){
     const t=S.post.tone,f=S.post.fmt;
@@ -1720,14 +1856,19 @@ const AG={
       Q(()=>AG.mem_ans({sel:[val],q,key,label}));
     };
   },
-  async checklist(){const p=S.persona||buildPersona(),isBlog=S.post.fmt==='blog';await bot('올리기 전에 이것만 체크해요. 하나씩 눌러보세요.',Col({Checklist:{items:CHECKS,path:'/ck'}},Card(T(`추천 업로드 시간 · ${BEST[S.ans.when]||'화·목 오후 6시'}`,'h3'),T(`${p.name} 님이 ${MO()}에 휴대폰을 보는 시간이에요.`,'caption')),Card(T('바로 올리러 가기','h3'),T(isBlog?'연결된 블로그에 바로 발행돼요. 네이버 블로그는 글을 복사해 붙여넣으세요.':'만든 카드 첫 장이 인스타에 바로 올라가요. 내 사진을 골라 올릴 수도 있어요. 직접 올리거나 다른 채널은 문구 복사 후 열려요.','caption'),...(isBlog?[Btn('블로그에 바로 올리기','blogpost',{blog:S.post.blog,next:true},{keep:true,icon:'send'}),Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'ghost',icon:'pen'})]:[Btn('카드로 인스타에 바로 올리기','igcard',{},{keep:true,icon:'send'}),Btn('사진 골라 인스타 자동 게시','igpost',{},{keep:true,style:'ghost',icon:'camera'})]),Row(...(S.channels||[]).filter(id=>id!==(isBlog?'blog':'insta')).map(id=>Btn(`${chName(id)} 열기`,'open',{ch:id},{keep:true,style:'ghost',icon:'arrowR'})),isBlog?Btn('사진 골라 인스타 자동 게시','igpost',{},{keep:true,style:'ghost',icon:'camera'}):Btn('인스타 직접 열기','open',{ch:'insta'},{keep:true,style:'ghost',icon:'arrowR'}),Btn('공유하기','share',{},{keep:true,style:'ghost',icon:'send'}))),Btn('다 올렸어요!','posted',{},{needs:'/ck',icon:'send'})))},
-  async posted(c,m,el){if(!S.miles.includes('posted'))gain(20,el);mile('posted');learnC('story');badge('first_post');await bot('첫 게시물 발행! 사실 이게 제일 어려운 거예요.');await stageDone(2);await AG.m_intro()},
+  async checklist(){const p=S.persona||buildPersona(),isBlog=S.post.fmt==='blog';
+    const ck=[{Checklist:{items:CHECKS,path:'/ck'}},Card(T(`추천 업로드 시간 · ${BEST[S.ans.when]||'화·목 오후 6시'}`,'h3'),T(`${p.name} 님이 ${MO()}에 휴대폰을 보는 시간이에요.`,'caption'))],up=Card(T('바로 올리러 가기','h3'),T(isBlog?'연결된 블로그에 바로 발행돼요. 네이버 블로그는 글을 복사해 붙여넣으세요.':'만든 카드 첫 장이 인스타에 바로 올라가요. 내 사진을 골라 올릴 수도 있어요. 직접 올리거나 다른 채널은 문구 복사 후 열려요.','caption'),...(isBlog?[Btn('블로그에 바로 올리기','blogpost',{blog:S.post.blog,next:true},{keep:true,icon:'send'}),Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'ghost',icon:'pen'})]:[Btn('카드로 인스타에 바로 올리기','igcard',{},{keep:true,icon:'send'}),Btn('사진 골라 인스타 자동 게시','igpost',{},{keep:true,style:'ghost',icon:'camera'})]),Row(...(S.channels||[]).filter(id=>id!==(isBlog?'blog':'insta')).map(id=>Btn(`${chName(id)} 열기`,'open',{ch:id},{keep:true,style:'ghost',icon:'arrowR'})),isBlog?Btn('사진 골라 인스타 자동 게시','igpost',{},{keep:true,style:'ghost',icon:'camera'}):Btn('인스타 직접 열기','open',{ch:'insta'},{keep:true,style:'ghost',icon:'arrowR'}),Btn('공유하기','share',{},{keep:true,style:'ghost',icon:'send'})));
+    await bot(S.post.ref?'인스타에 올릴 준비가 됐어요. 올리기 전에 한 번 확인해요.':'올리기 전에 이것만 체크해요. 하나씩 눌러보세요.',Col(...(S.post.ref?[up,...ck]:[...ck,up]),Btn('다 올렸어요!','posted',{},{needs:'/ck',icon:'send'})),{free:!!S.post.ref,dm:{'/post':postSnap()}})},
+  async posted(c,m,el){if(!S.miles.includes('posted'))gain(20,el);mile('posted');learnC('story');badge('first_post');
+    S.posts=[{t:S.post.hook||NAME(),at:ymd(new Date()),blog:S.post.fmt==='blog',tpl:S.post.tpl||'bold',s:S.post.slides?.[0]||null},...S.posts].slice(0,12);save();
+    if(S.post.ref)return bot('올렸어요! 반응이 모이면 내 성과에서 같이 봐요.',Btn('내 성과 보기','goto',{tab:'report'},{keep:true,icon:'chart'}));
+    await bot('첫 게시물 발행! 사실 이게 제일 어려운 거예요.');await stageDone(2);await AG.m_intro()},
   async m_intro(){await bot('4단계! 일주일이 지났다고 치고, 성과를 같이 읽어볼게요.',Col(T('예시 데이터예요. 실제 서비스에서는 계정을 연결해 내 숫자를 불러와요.','caption'),{KPIs:{items:KPI}},Card({Bars:{title:'요일별 도달 (몇 명이 봤나)',items:DAYS,hi:[1,3],note:'게시물을 올린 화·목에 도달이 높았어요.'}}),Btn('그래서 잘한 거예요?','m_what',{},{icon:'search'})))},
   async m_what(){await bot('숫자는 많지만, 딱 3층만 보면 돼요.',LESSON.funnel)},
   async diagnosis(){await bot('우리 가게 숫자를 3층으로 쌓아보면…',Col(Card({Funnel:{steps:FUN,fix:3}}),{Diagnosis:{items:DIAG}},Btn('다음 주에 해볼게요','diag_ok',{},{icon:'check'})))},
   async diag_ok(c,m,el){if(!S.miles.includes('diagnosis'))gain(5,el);mile('diagnosis');learnC('saverate');await AG.m_quiz()},
   async m_quiz(){await bot('마지막 퀴즈예요!',quizMeasure())},
-  async finale(){badge('all');await bot('4단계를 모두 끝냈어요! 이제 대행사 없이도 한 바퀴 돌릴 수 있어요.',Col({Badge:{title:'마케팅 한 바퀴 완주',sub:'타게팅 → 채널 → 콘텐츠 → 성과',icon:'trophy'}},Card(T('다음 주 미션','h3'),{Plan:{steps:[{label:'월 · 프로필 첫 줄 고치기',sub:'위치·영업시간 넣기 (3분)',icon:'pen'},{label:'화 · 비하인드 릴스 1개',sub:'오늘 만든 문구 다시 쓰기',icon:'video'},{label:'목 · 손님 후기 1개',sub:'후기 캡처 + 감사 인사',icon:'chat'},{label:'일 · 성과 확인',sub:'3층 숫자만 보기',icon:'chart'}]}}),Row(Btn('복습하러 가기','goto',{tab:'learn'},{keep:true,style:'blue',icon:'book'}),Btn('성과 탭 보기','goto',{tab:'report'},{keep:true,style:'ghost',icon:'chart'}))))},
+  async finale(){badge('all');await bot('4단계를 모두 끝냈어요! 이제 대행사 없이도 한 바퀴 돌릴 수 있어요.',Col({Badge:{title:'마케팅 한 바퀴 완주',sub:'타게팅 → 채널 → 콘텐츠 → 성과',icon:'trophy'}},Card(T('다음 주 미션','h3'),{Plan:{steps:[{label:'월 · 프로필 첫 줄 고치기',sub:'위치·영업시간 넣기 (3분)',icon:'pen'},{label:'화 · 비하인드 릴스 1개',sub:'오늘 만든 문구 다시 쓰기',icon:'video'},{label:'목 · 손님 후기 1개',sub:'후기 캡처 + 감사 인사',icon:'chat'},{label:'일 · 성과 확인',sub:'3층 숫자만 보기',icon:'chart'}]}}),Row(Btn('복습하러 가기','goto',{tab:'learn'},{keep:true,style:'blue',icon:'book'}),Btn('내 성과 보기','goto',{tab:'report'},{keep:true,style:'ghost',icon:'chart'}))))},
   async ack(c,m,el){gain(3,el)},
   async reply({text}){await userSays(String(text||''),false)}
 };
@@ -1794,16 +1935,16 @@ async function userSays(text,echo=true){
     if(igLive){
       const s=igLive.summary||{},kpis=[{label:'좋아요',value:fmt(s.likes||0),icon:'heart'},{label:'댓글',value:fmt(s.comments||0),icon:'chat'}];
       if(s.hasInsights){kpis.push({label:'도달',value:fmt(s.reach||0),icon:'eye'},{label:'저장',value:fmt(s.saved||0),icon:'bookmark'})}
-      addAgent(`@${igLive.username} 최근 게시물 반응을 가져왔어요.`,Col({KPIs:{items:kpis}},Btn('성과 탭에서 자세히 보기','goto',{tab:'report'},{keep:true,style:'blue',icon:'chart'})));
+      addAgent(`@${igLive.username} 최근 게시물 반응을 가져왔어요.`,Col({KPIs:{items:kpis}},Btn('내 성과에서 자세히 보기','goto',{tab:'report'},{keep:true,style:'blue',icon:'chart'})));
     }else{
-      await bot(igErr||'배포된 앱에서 인스타 계정을 연결하면 실시간 반응을 바로 볼 수 있어요.',Btn('성과 탭 보기','goto',{tab:'report'},{keep:true,style:'ghost',icon:'chart'}));
+      await bot(igErr||'배포된 앱에서 인스타 계정을 연결하면 실시간 반응을 바로 볼 수 있어요.',Btn('내 성과 보기','goto',{tab:'report'},{keep:true,style:'ghost',icon:'chart'}));
     }
     return;
   }
   if(/(분석|주간).*보고서|보고서.*(써|만들|정리|보여)/.test(text)){
     const tw=typingOn();await generateAiReport(true);tw.remove();
     if(S.aiRep){
-      addAgent('이번 주 마케팅 분석 보고서를 정리했어요.',Col(Card(T(S.aiRep.headline,'h3'),T(S.aiRep.summary)),{Diagnosis:{items:S.aiRep.items||[]}},Row(Btn('보고서 복사','copy',{text:reportText(S.aiRep)},{keep:true,style:'ghost',icon:'copy'}),Btn('성과 탭 보기','goto',{tab:'report'},{keep:true,style:'blue',icon:'chart'}))),{ai:S.aiRep.ai});
+      addAgent('이번 주 마케팅 분석 보고서를 정리했어요.',Col(Card(T(S.aiRep.headline,'h3'),T(S.aiRep.summary)),{Diagnosis:{items:S.aiRep.items||[]}},Row(Btn('보고서 복사','copy',{text:reportText(S.aiRep)},{keep:true,style:'ghost',icon:'copy'}),Btn('내 성과 보기','goto',{tab:'report'},{keep:true,style:'blue',icon:'chart'}))),{ai:S.aiRep.ai});
     }
     return;
   }
@@ -1822,7 +1963,7 @@ async function fallback(text){
   const ty=TY(),P=ty.product,mo=MO(),p=S.persona;
   if(/다음|계속|진행/.test(text))return resume();
   if(/해시|태그/.test(text)){const tags=tplPost(0).tags;return bot('우리 가게에 맞는 해시태그예요.',Col(Card({Tags:{items:tags}},T('큰 태그 2~3개에 동네·상황 태그를 섞으면 좋아요.','caption')),Row(Btn('태그 복사','copy',{text:tags.map(t=>'#'+t).join(' ')},{keep:true,style:'ghost',icon:'copy'}),Btn('문구도 써줘','reply',{text:'인스타 문구 써줘'},{style:'ghost'}))))}
-  if(/블로그/.test(text)){if(!S.post.type)S.post.type='behind';if(!S.post.tone)S.post.tone='다정하게';S.post.fmt='blog';const g=tplPost(Math.floor(Math.random()*3));S.post.blog=g.blog;save();return bot('네이버 블로그용 긴 글 초안을 써봤어요.',Col({BlogPreview:blogProps(g)},Btn('블로그에 바로 올리기','blogpost',{blog:g.blog},{keep:true,style:'blue',icon:'send'}),Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'ghost',icon:'arrowR'}),Row(Btn('블로그 글 복사','copy',{text:blogText(g.blog)},{style:'ghost',keep:true,icon:'copy'}),Btn('다른 버전','reply',{text:'다른 블로그 글 써줘'},{style:'ghost',icon:'refresh'}))))}
+  if(/블로그/.test(text)){if(!S.post.type)S.post.type='behind';if(!S.post.tone)S.post.tone='다정하게';S.post.fmt='blog';S.post.ref=null;const g=tplPost(Math.floor(Math.random()*3));S.post.blog=g.blog;save();return bot('네이버 블로그용 긴 글 초안을 써봤어요.',Col({BlogPreview:blogProps(g)},Btn('블로그에 바로 올리기','blogpost',{blog:g.blog},{keep:true,style:'blue',icon:'send'}),Btn('복사하고 네이버 블로그 열기','open',{ch:'blog'},{keep:true,style:'ghost',icon:'arrowR'}),Row(Btn('블로그 글 복사','copy',{text:blogText(g.blog)},{style:'ghost',keep:true,icon:'copy'}),Btn('다른 버전','reply',{text:'다른 블로그 글 써줘'},{style:'ghost',icon:'refresh'}))))}
   if(/문구|캡션|글|카피|써줘/.test(text)){if(!S.post.type)S.post.type='behind';if(!S.post.tone)S.post.tone='다정하게';const g=tplPost(Math.floor(Math.random()*3));return bot('바로 써봤어요. 마음에 들면 복사해서 쓰세요.',Col({PostPreview:postProps(g)},Row(Btn('문구 복사','copy',{text:fullText(g)},{style:'ghost',keep:true,icon:'copy'}),Btn('다른 버전','reply',{text:'다른 문구 써줘'},{style:'ghost',icon:'refresh'}))))}
   if(/대행사|리포트|보고서|노출/.test(text))return bot('대행사 리포트는 3층만 보면 돼요.',Col(Card(T('대행사 숫자, 이렇게 읽어요','h3'),{Plan:{steps:[{label:'본 사람 (도달·노출)',sub:'몇 명에게 보였나',icon:'eye'},{label:'반응한 사람 (좋아요·저장)',sub:'관심을 가졌나',icon:'heart'},{label:'행동한 사람 (문의·방문)',sub:'실제로 움직였나',icon:'nav'}]}},T('노출만 크고 행동이 작다면, 대행사에 "왜"를 물어볼 차례예요.','caption')),Row(Btn('숫자 넣고 해석하기','goto',{tab:'report'},{keep:true,icon:'chart'}))));
   if(/뭐 ?올|아이디어|오늘|소재|추천/.test(text))return bot('이번 주에 올리기 좋은 소재 3가지예요.',Col(Card(T(`1. ${P} 만드는 손 15초`,'h3'),T('얼굴이 안 나와도 돼요. 손과 과정만으로 충분해요.','caption')),Card(T(`2. ${p?p.name+' 님 같은 ':''}${mo} 손님의 순간`,'h3'),T('손님이 들르는 시간대의 가게 풍경을 담아요.','caption')),Card(T('3. 단골 후기 한 줄','h3'),T('후기를 캡처하고 사장님의 감사 인사를 붙여요.','caption')),Row(Btn('1번으로 문구 써줘','reply',{text:'인스타 문구 써줘'},{style:'ghost'}),Btn('해시태그도','reply',{text:'해시태그 추천해줘'},{style:'ghost'}))));
@@ -1833,11 +1974,17 @@ async function fallback(text){
 function renderTop(bump){
   const chat=S.tab==='chat',mc=memCount();
   const memBtn=`<button type="button" class="membtn lg" id="memBtn" title="우리 가게 정보" aria-label="가게 정보"><span class="mdot${mc>0?' on':''}"></span><span>가게 정보</span></button>`;
-  $('#top').innerHTML=(chat?`<div class="who">${mascot('happy','still')}<div><b>뿌뿌</b><small><i class="dot"></i>${canAI()?'AI 연결됨':'마케팅 에이전트'}</small></div></div>${memBtn}<button class="jsonbtn lg" id="jsonT" aria-pressed="${!!S.json}" title="에이전트가 보낸 A2UI 메시지 보기" aria-label="A2UI 메시지 보기">${I('braces')}<span>A2UI</span></button>`:`<div class="brand">${mascot('happy','still')}<span>마케톡</span></div>${memBtn}`)
-    +`<div class="caps lg">${chat?'':`<span class="pill flame" title="연속 학습 ${S.streak}일">${I('flame','fill')}<b>${S.streak}</b></span>`}<span class="pill bolt" title="XP ${S.xp}">${I('zap','fill')}<b>${fmt(S.xp)}</b></span></div>`;
-  if(bump&&!RM)$('#top .bolt').classList.add('bump');
+  const more=`<button type="button" class="x-more lg" id="moreBtn" aria-label="더보기">${I('more')}</button>`;
+  if(S.tab==='detail'&&cur){$('#top').innerHTML=`<button type="button" class="iconbtn" id="backBtn" aria-label="닫기">${I('x')}</button><div class="x-mid"><b>${esc(cur.p.shop)}</b><small>예시 · 팔로워 ${cur.p.fol}명</small></div><span style="width:44px"></span>`;return}
+  const learn=S.tab==='home'||S.tab==='learn';
+  $('#top').innerHTML=(chat?`<div class="who">${mascot('happy','still')}<div><b>뿌뿌</b><small><i class="dot"></i>${canAI()?'AI 연결됨':'글 만드는 친구'}</small></div></div>`:`<div class="brand">${mascot('happy','still')}<span>마케톡</span></div>`)
+    +(learn?`<div class="caps lg"><span class="pill flame" title="연속 학습 ${S.streak}일">${I('flame','fill')}<b>${S.streak}</b></span><span class="pill bolt" title="XP ${S.xp}">${I('zap','fill')}<b>${fmt(S.xp)}</b></span></div>`:memBtn)+more;
+  if(bump&&!RM)$('#top .bolt')?.classList.add('bump');
 }
 function renderChatHead(){renderTop()}
+function openMore(){
+  openSheet(`<h3>더보기</h3><div class="x-menu"><button class="btn ghost" data-sh="home">${I('home')}홈<small>오늘 목표·학습 경로</small></button><button class="btn ghost" data-sh="learn">${I('book')}배우기<small>복습 퀴즈·도감</small></button><button class="btn ghost" data-sh="mem">${I('store')}가게 정보<small>${memCount()?`${memCount()}개 저장됨`:'아직 없음'}</small></button><button class="btn ghost" data-sh="json" aria-pressed="${!!S.json}">${I('braces')}A2UI 메시지<small>${S.json?'보는 중':'숨김'}</small></button></div><p>연속 ${S.streak}일 · ${fmt(S.xp)} XP</p><button class="btn ghost wide" data-sh="close">닫기</button>`);
+}
 function openMemSheet(){
   normMem();
   const meta=MEM_META[S.biz?.type]||MEM_META.cafe;
@@ -1868,14 +2015,14 @@ function openMemSheet(){
     toast(`${I('check')} 가게 정보를 저장했어요`);
   };
 }
-const QUICK=[{t:'다음 단계로',hot:1,ic:'arrowR'},{t:'우리 가게 더 알려주기',act:'ask_next_q',ic:'sparkles'},{t:'오늘 뭐 올리지?',ic:'bulb'},{t:'인스타 문구 써줘',ic:'pen'},{t:'해시태그 추천해줘',ic:'hash'},{t:'대행사 리포트 읽는 법',ic:'file'}];
+const QUICK=[{t:'반응 터진 글 보기',act:'find',ic:'search'},{t:'다음 단계로',hot:1,ic:'arrowR'},{t:'우리 가게 더 알려주기',act:'ask_next_q',ic:'sparkles'},{t:'오늘 뭐 올리지?',ic:'bulb'},{t:'인스타 문구 써줘',ic:'pen'},{t:'해시태그 추천해줘',ic:'hash'},{t:'대행사 리포트 읽는 법',ic:'file'}];
 function renderQuick(){const fin=stageNow()>=4;$('#quick').innerHTML=QUICK.map((q,i)=>{const t=q.hot&&fin?'복습하기':q.t,ic=q.hot&&fin?'book':q.ic;return `<button type="button" class="qchip${q.hot?' hot':''}" data-q="${i}">${I(ic)}${esc(t)}</button>`}).join('')}
-const VIEWS=['home','chat','learn','report'];
+const VIEWS=['find','detail','chat','report','home','learn'],TABS=['find','chat','report'];
 function go(t){
-  if(!VIEWS.includes(t))t='home';S.tab=t;
-  VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==t;$(`.tab[data-t="${v}"]`).setAttribute('aria-selected',v===t)});
-  $('#main').dataset.tab=t;$('#tabs').style.setProperty('--i',VIEWS.indexOf(t));renderTop();
-  if(t==='home')renderHome();if(t==='learn')renderLearn();if(t==='report')renderReport();
+  if(!VIEWS.includes(t)||(t==='detail'&&!cur))t='find';S.tab=t;
+  VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==t});TABS.forEach(v=>$('#tab-'+v).setAttribute('aria-selected',v===t));
+  $('#main').dataset.tab=t;$('#tabs').style.setProperty('--i',Math.max(0,TABS.indexOf(t)));renderTop();
+  if(t==='find')renderFind();if(t==='detail')renderDetail();if(t==='home')renderHome();if(t==='learn')renderLearn();if(t==='report')renderReport();
   if(t==='chat'){ensureChat();const sb=()=>{feed.scrollTop=feed.scrollHeight};requestAnimationFrame(sb);document.fonts&&document.fonts.ready.then(sb)}else{$('#v-'+t).scrollTop=0;[...feed.children].forEach(x=>x.classList.add('seen'))}
   save();
 }
@@ -1883,7 +2030,44 @@ function ensureChat(){
   if(!feed.dataset.ready){feed.classList.add('instant');feed.innerHTML=S.chat.map(itemHTML).join('');feed.dataset.ready='1';[...feed.children].forEach(x=>x.classList.add('seen'));feed.scrollTop=feed.scrollHeight;feed.classList.remove('instant')}
   if(!S.chat.length)Q(()=>AG.intro());
 }
-function showMain(){$('#onb').hidden=true;$('#main').hidden=false;renderQuick();go(S.tab||'home')}
+function showMain(){$('#onb').hidden=true;$('#main').hidden=false;renderQuick();go(S.tab)}
+
+/* ───────── find: 반응 터진 글 → 왜 터졌는지 → 만들기 ───────── */
+let fq='',fcat='',cur=null; // 검색어, 종류, 보고 있는 글 {p, on:Set}
+const FIND=()=>(FPOST[S.biz.type]||FPOST.cafe).map(([shop,k,t,more,end],i)=>{const f=FSHAPE[i];return {...f,i,shop,t,why:f.why.map((w,n)=>[w,w==='save'?end:w==='how'?more[0][0]:t]),slides:[{k,t,b:''},...more.map(([t,b])=>({t,b})),{t:end,b:''}]}});
+const exCard=(tpl,s,i,n,store)=>cnSlide(tpl,s,i,n,{art:S.biz.type||'cafe',store,handle:store.replace(/\s/g,''),thumb:1,ex:1});
+function findHTML(){
+  const l=FIND().filter(p=>(!fcat||p.why.some(w=>w[0]===fcat))&&(!fq||[p.shop,...p.slides.flatMap(s=>[s.t,s.b])].join(' ').includes(fq)));
+  return l.map((p,n)=>`<button type="button" class="x-pc${n?'':' big'}" data-open="${p.i}" aria-label="${esc(p.t)}, 예시, 평소의 ${p.x}배">${exCard(p.tpl,p.slides[0],0,p.slides.length,p.shop)}<span class="x-x">${p.x}배</span></button>`).join('')||'<p class="x-none">맞는 글이 없어요. 다른 말로 찾아보세요.</p>';
+}
+function renderFind(){
+  $('#v-find').innerHTML=`<div class="x-eye">${esc(TY().label)}<span class="x-tag">예시 게시물</span></div><h1 class="x-h1">비슷한 가게에서<br>요즘 반응 터진 글</h1>
+  <label class="x-search">${I('search')}<input id="fq" value="${esc(fq)}" placeholder="제목이나 가게 이름" aria-label="글 찾기" autocomplete="off" enterkeyhint="search"></label>
+  <div class="x-row" role="group" aria-label="글 종류">${[['','전체'],...Object.entries(REASON).map(([k,w])=>[k,w[0]])].map(([k,l])=>`<button type="button" class="chip" data-cat="${k}" aria-pressed="${k===fcat}">${l}</button>`).join('')}</div>
+  <div class="x-grid" id="flist">${findHTML()}</div>`;
+}
+$('#v-find').addEventListener('input',e=>{if(e.target.id==='fq'){fq=e.target.value.trim();$('#flist').innerHTML=findHTML()}});
+$('#v-find').addEventListener('click',e=>{
+  const c=e.target.closest('[data-cat]');
+  if(c){fcat=c.dataset.cat;$('#v-find').querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b===c));$('#flist').innerHTML=findHTML();return}
+  const o=e.target.closest('[data-open]');if(o)openPost(+o.dataset.open);
+});
+function openPost(i){const p=FIND()[i];cur={p,on:new Set(p.why.map(w=>w[0]))};go('detail')}
+function renderDetail(){
+  const {p,on}=cur;
+  $('#v-detail').innerHTML=`<div class="x-row" tabindex="0" role="group" aria-label="게시물 카드 ${p.slides.length}장">${p.slides.map((s,i)=>exCard(p.tpl,s,i,p.slides.length,p.shop)).join('')}</div>
+  <div class="x-meta"><strong>${p.x}배</strong><span>평소보다<br>더 터졌어요 (예시)</span><div class="x-cnt">${[['heart','좋아요'],['bookmark','저장'],['chat','댓글']].map(([ic,l],n)=>`<span aria-label="${l} ${p.cnt[n]}">${I(ic)}${p.cnt[n]}</span>`).join('')}</div></div>
+  <h2 class="x-h2">왜 터졌을까요?</h2><p class="x-sub">빌려오고 싶은 것만 켜두세요</p>
+  ${p.why.map(([k,q])=>`<label class="x-why"><i>${I(REASON[k][1])}</i><span><b>${REASON[k][0]}</b><b>“${esc(q)}”</b><small>${REASON[k][2]}</small></span><input type="checkbox" role="switch" data-why="${k}" aria-label="${REASON[k][0]}"${on.has(k)?' checked':''}></label>`).join('')}
+  <div class="x-foot"><button type="button" class="btn wide" id="mk"${on.size?'':' disabled'}>${I('sparkles')} 이런 느낌으로 만들어줘</button></div>`;
+}
+$('#v-detail').addEventListener('change',e=>{const k=e.target.dataset.why;if(!k)return;cur.on[e.target.checked?'add':'delete'](k);$('#mk').disabled=!cur.on.size});
+$('#v-detail').addEventListener('click',e=>{if(e.target.closest('#mk')&&cur.on.size)makeFrom({t:cur.p.t,on:cur.p.why.map(w=>w[0]).filter(k=>cur.on.has(k))},`‘${cur.p.t}’ 이런 느낌으로 만들어줘`)});
+// 고른 글로 만들기: 탐색 상세와 내 성과가 같이 쓴다. addMe가 go보다 먼저여야 빈 대화에서 인사말이 끼어들지 않는다
+function makeFrom(ref,say){
+  addMe(say);go('chat');
+  Q(()=>{S.post.fmt='card';S.post.tone=S.post.tone||'다정하게';S.post.tpl=ref.on.includes('num')?'list':'mag';return AG.render_post(null,'',ref)});
+}
 
 /* ───────── home ───────── */
 function stageNow(){const k=NODES.findIndex(n=>n.some(id=>!S.miles.includes(id)));return k<0?4:k}
@@ -2082,26 +2266,54 @@ function aiRepHTML(){
   if(!r){
     return `<div class="ai-rp"><div class="ai-rp-h"><div><h3>AI 맞춤 분석 보고서</h3><small>인스타·해석기 숫자로 요약·진단·할 일 3가지를 정리해요</small></div>${btn}</div></div>`;
   }
-  return `<div class="ai-rp"><div class="ai-rp-h"><div><h3>AI 맞춤 분석 보고서</h3><small>${esc(r.at||'오늘')} · ${r.fromIg?'실제 인스타 반영':'해석기 숫자 기준'}</small></div>${btn}</div><div class="ai-rp-sum"><b>${esc(r.headline)}</b><p>${esc(r.summary)}</p></div>${CAT.Diagnosis({items:r.items||[]})}<div class="ai-rp-acts"><b>다음 주 할 일 3가지</b><ol>${(r.actions||[]).map(a=>`<li>${esc(a)}</li>`).join('')}</ol></div><div class="ai-rp-btns">${r.ai?'<span class="aib">AI 분석</span>':'<span class="tb">기본 분석</span>'}<button type="button" class="btn ghost sm" data-ai-rep-copy="1">${I('copy')}<span>보고서 복사</span></button><button type="button" class="btn ghost sm" data-ai-rep-share="1">${I('send')}<span>공유하기</span></button></div></div>`;
+  return `<div class="ai-rp"><div class="ai-rp-h"><div><h3>AI 맞춤 분석 보고서</h3><small>${esc(r.at||'오늘')} · ${r.fromIg?'실제 인스타 반영':JSON.stringify(S.dec)===JSON.stringify(fresh().dec)?'예시 숫자 기준':'해석기 숫자 기준'}</small></div>${btn}</div><div class="ai-rp-sum"><b>${esc(r.headline)}</b><p>${esc(r.summary)}</p></div>${CAT.Diagnosis({items:r.items||[]})}<div class="ai-rp-acts"><b>다음 주 할 일 3가지</b><ol>${(r.actions||[]).map(a=>`<li>${esc(a)}</li>`).join('')}</ol></div><div class="ai-rp-btns">${r.ai?'<span class="aib">AI 분석</span>':'<span class="tb">기본 분석</span>'}<button type="button" class="btn ghost sm" data-ai-rep-copy="1">${I('copy')}<span>보고서 복사</span></button><button type="button" class="btn ghost sm" data-ai-rep-share="1">${I('send')}<span>공유하기</span></button></div></div>`;
+}
+// 내 성과의 예시 글. 가게 업종·상품으로 제목만 채운다
+const MINE=()=>{const P=PROD(),mo=MO();return [{x:3,tpl:'mag',t:`${mo}, ${P} 준비하는 과정`},{x:1.3,tpl:'bold',t:`${P}, 이렇게 준비해요`},{x:.8,tpl:'list',t:`${P} 알아두면 좋은 3가지`},{x:.7,tpl:'chat',t:`${mo}, ${P} 생각날 때`},{x:.2,tpl:'memo',t:'이번 주 운영시간 안내'},{x:.1,tpl:'bold',t:`${P}, 많이 사랑해 주세요!`,bad:1}]};
+const mineCard=m=>exCard(m.tpl,{k:NAME(),t:m.t,b:''},0,5,NAME());
+const postedCard=p=>cnSlide(p.blog?'memo':p.tpl,p.s||{k:NAME(),t:p.t,b:''},0,5,{art:S.biz.type||'cafe',store:NAME(),handle:NAME().replace(/\s/g,''),thumb:1});
+function reportTop(){
+  const mine=MINE(),bad=mine[5],hot=FIND()[1],last=S.posts[0],again=`${PROD()}, 처음부터 끝까지`;
+  return `<div class="x-eye"><span>${esc(NAME())}${S.posts.length?` · 올린 글 ${S.posts.length}개`:''}</span><span class="x-tag">예시 숫자</span></div><h1 class="x-h1">다음엔 ‘과정 공개’<br>한 번 더 해봐요</h1>
+  ${last?`<div class="x-rec mine">${postedCard(last)}<div><span class="x-tag go">${last.at===ymd(new Date())?'오늘 올렸어요':`${esc(last.at)}에 올렸어요`}</span><b>${esc(last.t)}</b><small>인스타를 연결하면 실제 반응을 볼 수 있어요.</small></div></div>`:''}
+  <div class="x-rec lg">${exCard('mag',{k:'준비하는 과정',t:again},0,5,NAME())}<div><span class="x-tag go">계속해요</span><b>${esc(again)}</b><small>예시 · 과정 공개 글 2개가 평소의 2.1배였어요.</small></div><button type="button" class="btn wide" data-rec="again">${I('sparkles')} 이걸로 만들기</button></div>
+  <button type="button" class="x-rec" data-rec="new">${exCard(hot.tpl,hot.slides[0],0,5,hot.shop)}<div><span class="x-tag new">새로 해봐요</span><b>솔직한 이야기 써보기</b><small>예시 · 비슷한 가게에서 평소의 ${hot.x}배였어요.</small></div>${I('arrowR')}</button>
+  <button type="button" class="x-rec" data-rec="bad">${mineCard(bad)}<div><span class="x-tag">고쳐봐요</span><b>조용했던 글 살리기</b><small>예시 · 멈출 이유가 없었어요.</small></div>${I('arrowR')}</button>
+  <div class="rp-sec a-card">${igLiveHTML()}</div>
+  <h2 class="x-h2">무엇이 먹혔을까요<span class="x-tag">예시 숫자</span></h2>
+  <div class="rp-sec a-card"><p class="b-note">점선이 평소 반응(1배)이에요</p><div class="x-bars">${RBARS.map(([n,c,x])=>`<div class="x-bar${x<.5?' z':''}"><div><b>${n}</b><small>글 ${c}개</small></div><span><i style="width:${x*34}%"></i>${x}배</span></div>`).join('')}</div></div>
+  ${S.posts.length?`<h2 class="x-h2">올린 글</h2><p class="x-sub" style="margin-bottom:10px">마케톡에서 만들어 올린 글이에요</p><div class="x-grid">${S.posts.map(p=>`<div class="x-pc">${postedCard(p)}</div>`).join('')}</div>`:''}
+  <h2 class="x-h2">${S.posts.length?'이렇게 쌓여요':'올린 글'}<span class="x-tag">예시</span></h2><p class="x-sub" style="margin-bottom:10px">반응 많은 순</p>
+  <div class="x-grid">${mine.map(m=>`<${m.bad?'button type="button" data-rec="bad" aria-label="조용했던 글 살리기"':'div'} class="x-pc">${mineCard(m)}<span class="x-x${m.x<2?' lo':''}">${m.x}배</span></${m.bad?'button':'div'}>`).join('')}</div>`;
+}
+function openBad(){
+  const b=MINE()[5];
+  openSheet(`<div class="x-rec lg">${mineCard(b)}<div><span class="x-tag">예시 글</span><b>${esc(b.t)}</b><small>평소의 ${b.x}배</small></div></div><h3>왜 조용했을까요?</h3>${[['첫 줄','누구에게 하는 말인지 없어요'],['볼거리','넘겨볼 내용이 없어요'],['마무리','저장하거나 답할 이유가 없어요']].map(([a,t])=>`<div class="x-no">${I('x')}<div><b>${a}</b><small>${t}</small></div></div>`).join('')}<button type="button" class="btn wide" data-sh="fix">${I('sparkles')} 빠진 것을 넣어 다시 쓰기</button><button type="button" class="btn ghost wide" data-sh="close">닫기</button>`);
 }
 function renderReport(){
-  $('#v-report').innerHTML=`<div class="rp-h"><small>${I('calendar')} 이번 주 리포트 · 예시 데이터</small><h2>저장이 65% 늘었어요.<br>이제 프로필만 고치면 돼요</h2></div>
-  <div class="rp-sec a-card">${igLiveHTML()}</div>
+  $('#v-report').innerHTML=`${reportTop()}
+  <h2 class="x-h2">더 자세히</h2>
   <div class="rp-sec a-card">${aiRepHTML()}</div>
+  <details class="rp-sec x-fold"><summary>이번 주 숫자 읽기<span class="x-tag">예시</span>${I('arrowD')}</summary>
+  <div class="rp-h"><small>${I('calendar')} 이번 주 리포트 · 예시 데이터</small><h2>저장이 65% 늘었어요.<br>이제 프로필만 고치면 돼요</h2></div>
   <div class="rp-sec">${CAT.KPIs({items:KPI})}</div>
   <div class="rp-sec a-card">${CAT.Bars({title:'요일별 도달 (몇 명이 봤나)',items:DAYS,hi:[1,3],note:'게시물을 올린 화·목에 도달이 높았어요.'})}</div>
   <div class="rp-sec a-card"><h3 class="rp-t">손님은 어디서 빠질까?</h3>${CAT.Funnel({steps:FUN,fix:3})}</div>
-  <div class="rp-sec">${CAT.Diagnosis({items:DIAG})}</div>
+  <div class="rp-sec">${CAT.Diagnosis({items:DIAG})}</div></details>
   <div class="rp-sec"><div class="dec"><div class="dec-h"><span class="l-art">${I('file')}</span><div><h3>대행사 리포트 해석기</h3><p>리포트의 숫자 4개만 넣으면, 어디가 약한지와 대행사에 물어볼 질문을 알려드려요.</p></div></div>
   <div class="dec-in">${DECF.map(f=>`<label for="dec-${f.k}">${f.l}<input id="dec-${f.k}" data-k="${f.k}" type="number" inputmode="numeric" min="0" step="1" value="${esc(S.dec[f.k])}"></label>`).join('')}</div>
   <p class="dec-note">예시 값이 들어 있어요. 기준은 참고용이고 업종마다 달라요. 지난달의 내 숫자와 비교하는 게 가장 정확해요.</p>
   <div id="dec-out">${decOut()}</div></div></div>
-  <p class="rp-note">위 리포트는 예시 데이터예요. 실제 서비스에서는 인스타그램·네이버 플레이스 계정을 연결해 내 숫자를 불러와요.</p>`;
+  <p class="rp-note">‘예시’라고 적힌 숫자는 실제 성과가 아니에요. 인스타그램을 연결하면 위쪽 카드에서 내 숫자를 볼 수 있어요.</p>`;
 }
 $('#v-report').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const raw=e.target.value,n=+raw;
   if(raw!==''&&(!Number.isFinite(n)||n<0)){e.target.value=S.dec[k]||0;e.target.setAttribute('aria-invalid','true');toast('숫자는 0 이상으로 넣어 주세요');return}
   e.target.removeAttribute('aria-invalid');S.dec[k]=Math.floor(n||0);save();$('#dec-out').innerHTML=decOut()});
 $('#v-report').addEventListener('click',async e=>{
+  const rc=e.target.closest('[data-rec]')?.dataset.rec;
+  if(rc==='again')return makeFrom({t:`${PROD()}, 이렇게 준비해요`,on:['when','how','save']},'‘과정 공개’로 한 번 더 만들어줘');
+  if(rc==='new')return openPost(1);
+  if(rc==='bad')return openBad();
   if(e.target.closest('[data-ig-load]'))return loadIgStats();
   if(e.target.closest('[data-ai-rep]'))return generateAiReport();
   if(e.target.closest('[data-ai-rep-copy]')&&S.aiRep)return copyText(reportText(S.aiRep));
@@ -2112,7 +2324,7 @@ $('#v-report').addEventListener('click',async e=>{
   }
   if(e.target.closest('[data-ig-apply]')&&igLive){
     const s=igLive.summary||{},react=Math.max(1,(s.likes||0)+(s.comments||0)+(s.saved||0)+(s.shares||0)),reach=Math.max(react,s.reach||react*20),prof=Math.min(react,Math.max(1,Math.round(react*.45))),act=Math.min(prof,Math.max(0,Math.round(prof*.3)));
-    S.dec={reach,react,prof,act};save();renderReport();toast(`${I('check')} 실제 인스타 숫자를 해석기에 넣었어요`);return;
+    S.dec={reach,react,prof,act};save();renderReport();toast(`${I('check')} 인스타 숫자를 넣었어요. 프로필 방문·행동은 예시 추정값이에요`);return;
   }
   if(e.target.closest('[data-copy]'))copyText(DECQ[decCalc().weak.k].map((q,i)=>`${i+1}. ${q}`).join('\n'));
 });
@@ -2146,7 +2358,7 @@ function renderOnb(){
   if(st==='analyze'){el.innerHTML=`<div class="an">${mascot('think','')}<h2>${esc(NAME())} 맞춤 플랜을<br>만들고 있어요</h2><ul>${[`${TY().label} 업종 특성 살펴보기`,'고민에 맞는 순서 정하기','4단계 맞춤 플랜 만들기'].map(t=>`<li><i>${I('check')}</i>${esc(t)}</li>`).join('')}</ul></div>`;runAnalyze();return}
   if(st==='plan'){
     const ty=TY(),w=WORRIES.find(x=>x.v===S.biz.worries[0]);
-    el.innerHTML=`<div class="obp"><div class="obp-head">${mascot('cheer','')}<h2>${esc(NAME())} <span class="nw">사장님 전용</span><br>플랜이 준비됐어요!</h2></div><div class="obp-card"><div class="obp-tags"><span>${I(ty.icon)}${ty.label}</span><span>${I('clock')}하루 ${S.biz.goal}분</span>${w?`<span>${I('target')}${w.short}</span>`:''}</div>${CAT.Plan({steps:STAGES.map((s,i)=>({...s,state:i===0?'now':''}))})}<div class="obp-first"><b>첫 미션</b>우리 가게 대표 손님 한 명 정하기<span>약 2분</span></div></div><button class="btn wide" data-ob="finish">${I('play','fill')} 첫 미션 시작하기</button></div>`;
+    el.innerHTML=`<div class="obp"><div class="obp-head">${mascot('cheer','')}<h2>${esc(NAME())} <span class="nw">사장님 전용</span><br>플랜이 준비됐어요!</h2></div><div class="obp-card"><div class="obp-tags"><span>${I(ty.icon)}${ty.label}</span><span>${I('clock')}하루 ${S.biz.goal}분</span>${w?`<span>${I('target')}${w.short}</span>`:''}</div>${CAT.Plan({steps:STAGES.map((s,i)=>({...s,state:i===0?'now':''}))})}<div class="obp-first"><b>첫 미션</b>반응 터진 글 하나 고르기<span>약 1분</span></div></div><button class="btn wide" data-ob="finish">${I('play','fill')} 반응 터진 글 보러 가기</button></div>`;
     SFX.win();return;
   }
   const pct=Math.round(S.onb/5*100);
@@ -2174,22 +2386,26 @@ $('#onb').addEventListener('click',e=>{
   else if(act2==='back'){anTok++;S.onb=Math.max(0,S.onb-1);save();renderOnb()}
   else if(act2==='install')installHelp();
   else if(act2==='demo'){S.biz={type:'cafe',name:'달빛베이커리',worries:['insta','agency'],level:'agency',goal:5};S.onb=6;save();renderOnb()}
-  else if(act2==='finish'){S.onb=99;S.tab='chat';touchDay();save();badge('start');showMain();setTimeout(()=>gain(10,null),400)}
+  else if(act2==='finish'){S.onb=99;S.tab='find';touchDay();save();badge('start');showMain();setTimeout(()=>gain(10,null),400)}
 });
 $('#onb').addEventListener('input',e=>{if(e.target.id==='ob-name'){S.biz.name=e.target.value.trim().slice(0,20);save()}});
 $('#onb').addEventListener('keydown',e=>{if(e.target.id==='ob-name'&&e.key==='Enter'){e.preventDefault();S.onb=3;save();renderOnb()}});
 
 /* ───────── global wiring ───────── */
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)go(t.dataset.t)});
-$('#top').addEventListener('click',e=>{if(e.target.closest('#memBtn')){openMemSheet();return}if(e.target.closest('#jsonT')){S.json=!S.json;save();$('#app').classList.toggle('show-json',S.json);renderTop();feed.scrollTop=feed.scrollHeight;toast(S.json?`${I('braces')} 에이전트가 보낸 A2UI 메시지를 보여드려요`:'A2UI 메시지를 숨겼어요')}});
+$('#top').addEventListener('click',e=>{if(e.target.closest('#memBtn')){openMemSheet();return}if(e.target.closest('#moreBtn'))openMore();if(e.target.closest('#backBtn'))go('find')});
 $('#composer').addEventListener('mousedown',e=>{if(e.target.closest('button')&&document.activeElement===$('#msg-in'))e.preventDefault()});
 $('#composer').addEventListener('submit',e=>{e.preventDefault();const i=$('#msg-in'),t=i.value.trim();if(!t)return;i.value='';Q(()=>userSays(t))});
-$('#quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=QUICK[+b.dataset.q];if(q.act==='ask_next_q'){Q(()=>AG.ask_next_q());return}if(q.hot&&stageNow()>=4){openPractice();return}if(q.hot)Q(async()=>{if(!pending())addMe(q.t);await resume()});else Q(()=>userSays(q.t))});
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=QUICK[+b.dataset.q];if(q.act==='find')return go('find');if(q.act==='ask_next_q'){Q(()=>AG.ask_next_q());return}if(q.hot&&stageNow()>=4){openPractice();return}if(q.hot)Q(async()=>{if(!pending())addMe(q.t);await resume()});else Q(()=>userSays(q.t))});
 $('#sheet').addEventListener('click',e=>{
   if(e.target.id==='sheet')return closeSheet();
   const b=e.target.closest('[data-sh]');if(!b)return;const a=b.dataset.sh;closeSheet();
   if(a==='practice')openPractice(b.dataset.c);
-  if(a==='reset'){anTok++;try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY)}catch(x){}PH=[];S=fresh();save();feed.innerHTML='';delete feed.dataset.ready;$('#app').classList.remove('show-json');chain=Promise.resolve();showOnb()}
+  if(a==='home'||a==='learn')go(a);
+  if(a==='mem')openMemSheet();
+  if(a==='json'){S.json=!S.json;save();$('#app').classList.toggle('show-json',S.json);go('chat');toast(S.json?`${I('braces')} 에이전트가 보낸 A2UI 메시지를 보여드려요`:'A2UI 메시지를 숨겼어요')}
+  if(a==='fix')makeFrom({t:`${PROD()}, 많이 사랑해 주세요!`,on:['when','num','save'],fix:true},'조용했던 글 살려줘');
+  if(a==='reset'){anTok++;try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY)}catch(x){}PH=[];fq=fcat='';cur=null;S=fresh();save();feed.innerHTML='';delete feed.dataset.ready;$('#app').classList.remove('show-json');chain=Promise.resolve();showOnb()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 function showOnb(){$('#main').hidden=true;$('#px').hidden=true;$('#onb').hidden=false;renderOnb()}
@@ -2243,7 +2459,8 @@ function start(d){
   if(!st){try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
   S=Object.assign(fresh(),st&&st.v===1?st:{});
   S.biz=Object.assign(fresh().biz,S.biz||{});
-  normMem();
+  normMem();if(!Array.isArray(S.posts))S.posts=[];
+  if(!TABS.includes(S.tab))S.tab='find'; // 예전 탭(home·learn)이나 상세에서 닫힌 상태
   window.claude?.hot?.snapshot?.(()=>S);
   $('#boot')?.remove();fillStatic();
   $('#app').classList.toggle('show-json',!!S.json);
