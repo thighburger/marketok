@@ -89,6 +89,12 @@ export default async function handler(req, res) {
     if (caption.length > 2200) return res.status(400).json({ error: '문구는 2200자까지예요' });
     const blob = await put(`ig/${Date.now()}.jpg`, Buffer.from(image.split(',')[1], 'base64'), { access: 'public', contentType: 'image/jpeg' });
     const { id: creation_id } = await ig(`${uid}/media`, { image_url: blob.url, caption });
+    for (let i = 0; i < 8; i++) {
+      const st = await ig(`${creation_id}?fields=status_code`).catch(() => null);
+      if (!st || !st.status_code || st.status_code === 'FINISHED' || st.status_code === 'PUBLISHED') break;
+      if (st.status_code === 'ERROR' || st.status_code === 'EXPIRED') throw new Error(`인스타 이미지 처리 실패 (${st.status_code})`);
+      await new Promise(r => setTimeout(r, 1200));
+    }
     const { id } = await ig(`${uid}/media_publish`, { creation_id });
     const { permalink } = await ig(`${id}?fields=permalink`).catch(() => ({}));
     res.json({ ok: true, id, permalink, username: me.username });
