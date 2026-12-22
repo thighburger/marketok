@@ -51,6 +51,8 @@ npx vercel deploy --prod
 
 마지막 "올리기"는 `api/ig.js`와 `api/blog.js`로 카드뉴스와 블로그 글을 **실제 계정에 게시**해요. 인스타와 블로그 환경변수가 모두 필요하고, `POST_KEY`를 정해 두면 비밀번호를 물어요. 테스트: `node ig.test.js`, `node blog.test.js`
 
+연결된 계정이 없거나 `/demo/?mock`으로 열면 아무것도 보내지 않고 올라가는 장면만 보여줘요. 리허설은 `/demo/?mock`으로 해요.
+
 ## 블로그 자동 발행 (Blogger)
 
 `api/blog.js`가 앱에서 만든 글을 Blogger에 바로 공개 발행해요. 테스트: `node blog.test.js`
